@@ -1,0 +1,84 @@
+# Siber Rota
+
+A single-file study planner I built to keep myself consistent on four goals at once:
+
+- **Typing:** 80 WPM at 95% accuracy
+- **Cybersecurity:** from zero to junior SOC analyst (40-week roadmap)
+- **English:** technical vocabulary and daily reading, listening, writing and speaking
+- **GitHub:** one commit of English study notes every study day
+
+The interface is in Turkish. No build step, no backend, no API keys.
+
+**Live version:** https://efe-gucluturk.github.io/siber-rota/
+
+## Why 3 hours a day?
+
+Going from zero to a junior SOC role takes roughly 700–900 hours of focused work (my estimate; it varies by person). Three hours on weekdays plus a light Saturday is about 17 hours a week, which finishes the 40-week roadmap in about 10 months. Four or more hours tends to burn out within weeks; two hours is sustainable but stretches the plan to about 14 months. Sunday is a rest day on purpose.
+
+| Block | Mon–Fri | Saturday |
+|---|---|---|
+| Typing | 20 min | 20 min |
+| Cybersecurity | 95 min | ~45 min review |
+| English | 40 min | 50 min |
+| GitHub | 25 min | 25 min |
+
+The daily length can be switched to 2 or 4 hours in the settings.
+
+## Features
+
+- **Today view:** the next cybersecurity lesson, today's English task, and a ready-made commit command. If you miss a day the plan does not break; you continue from the next lesson.
+- **Typing test:** 30 s / 60 s / 2 min tests on English cybersecurity sentences, WPM and accuracy tracking, weak-key detection and a drill made only from your weakest letters.
+- **"Did I learn it?" tests:**
+  - 57 built-in multiple-choice questions mapped to the roadmap weeks, with spaced repetition for mistakes
+  - Spaced repetition (Leitner) flashcards for about 120 technical and workplace English words
+  - A weekly test
+  - In the Claude version only: AI-generated questions for today's topic, and the Feynman technique, where you explain a topic in your own words and Claude scores it out of 10
+- **Notes to GitHub in English:** write the day's note in Turkish or English. The Claude version translates it into a structured Markdown note (*What I learned / Key terms / Where I got stuck*). One click opens GitHub's "new file" page with the note pre-filled; you review it and press **Commit changes**.
+- **Progress:** streak, total hours, projected finish date, WPM and accuracy charts, and a 16-week activity heatmap.
+- **Roadmap:** 4 phases, 40 weeks, 200 lessons:
+  1. Foundations: Linux, networking, Python, Windows
+  2. Security fundamentals: crypto, OWASP, Active Directory, malware, frameworks, Security+
+  3. SOC / Blue Team: logs, Splunk, Elastic/Sigma, PCAP, phishing, EDR, threat intel, incident response, forensics, cloud
+  4. Projects and job search: homelab, automation, CTFs, certification, CV and interviews
+
+## How to use it
+
+There are two ways to open it:
+
+| | Claude artifact version | GitHub Pages version |
+|---|---|---|
+| Where | Opened inside Claude (private to my account) | https://efe-gucluturk.github.io/siber-rota/ |
+| Progress storage | Synced to my Claude account, so it is shared between phone and PC | `localStorage`, stays in that one browser only |
+| AI question generation, scoring, note translation | Yes | No (built-in tests still work) |
+
+Daily flow:
+
+1. **Klavye:** take three 60-second tests, then do a weak-key drill.
+2. **Bugün:** study the lesson, do the lab, then open the test with **"Öğrendim mi?"**.
+3. **Test → Kelime:** review the due flashcards.
+4. Write the day's note, translate it, and commit it to your notes repo.
+5. Tick each block as you finish it.
+
+To use the GitHub button, set your username, repo and branch in **Ayarlar** (settings). The repo must already have at least one commit, for example a README.
+
+## Security and privacy
+
+- **No secrets in the code.** There are no API keys, tokens or credentials, and no server.
+- **No tracking or analytics.** The only external requests are Google Fonts and, when you click it, a link to `github.com`.
+- **GitHub access without a token.** The app never sees your GitHub password or token. It opens `github.com/<user>/<repo>/new/<branch>?filename=…&value=…`, so the commit happens in your own logged-in GitHub session and only after you confirm it. The note text travels in that URL, so don't put anything private in a note you plan to commit.
+- **Untrusted text is never rendered as markup.** User input and AI responses are escaped or set with `textContent`.
+- In the Claude version, progress is stored under a per-user private path that only the signed-in owner can read.
+
+## Tech
+
+Plain HTML, CSS and JavaScript in one file (`index.html`), with no dependencies besides the IBM Plex fonts. Charts are hand-drawn SVG. Light and dark themes follow the system setting.
+
+## License
+
+MIT
+
+---
+
+### Türkçe özet
+
+Klavye hızı (80 WPM / %95), sıfırdan junior SOC analistliği, İngilizce ve düzenli GitHub kullanımı için hazırladığım günlük çalışma planı. Günde 3 saatlik bir plan sunuyor, ne öğrendiğini testlerle ölçüyor ve ilerlemeyi takip ediyor. Notlarını İngilizce olarak GitHub'a eklemeni de kolaylaştırıyor. Kodda API anahtarı yok, sunucu yok. GitHub Pages sürümünde veriler sadece kullandığın tarayıcıda kalır.
