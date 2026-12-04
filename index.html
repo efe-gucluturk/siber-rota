@@ -125,6 +125,10 @@ details.week summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;l
 details.week summary::-webkit-details-marker{display:none}
 details.week.now summary b{color:var(--accent)}
 .wk{font-family:var(--f-mono);font-size:12px;color:var(--muted);min-width:40px;font-variant-numeric:tabular-nums}
+.mitems{display:flex;flex-direction:column;margin:6px 0 0 50px}
+.mitem{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:start;padding:10px 0;border-top:1px dashed var(--line)}
+.mitem select{font-size:14px;padding:4px 6px;max-width:190px}
+@media (max-width:560px){.mitems{margin-left:0}.mitem{grid-template-columns:1fr}.mitem select{max-width:100%}}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;z-index:20}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
 @media (max-width:480px){h2{font-size:19px}.big{font-size:26px}.tbox{font-size:17px}}
@@ -135,7 +139,7 @@ details.week.now summary b{color:var(--accent)}
 <header class="top"><div class="wrap" style="padding-block:0">
   <div class="brand"><h1>siber<span>_</span>rota</h1><span id="sync" class="sync">bağlanıyor…</span></div>
   <nav class="tabs" id="tabs">
-    <a href="#bugun">Bugün</a><a href="#yazma">Klavye</a><a href="#test">Test</a><a href="#ilerleme">İlerleme</a><a href="#plan">Plan</a><a href="#ayarlar">Ayarlar</a>
+    <a href="#bugun">Bugün</a><a href="#yazma">Klavye</a><a href="#test">Test</a><a href="#ilerleme">İlerleme</a><a href="#plan">Plan</a><a href="#harita">Harita</a><a href="#ayarlar">Ayarlar</a>
   </nav>
 </div></header>
 <div class="wrap"><main id="view"></main></div>
@@ -283,6 +287,280 @@ const ENG_DAY=[
  ["Gramer ve tekrar","Haftanın yazdıklarını gözden geçir; bir gramer konusuna (örn. past simple vs present perfect) 15 dk ayır."],
  ["Uzun okuma / dinleme","Bir writeup ya da podcast bölümünü baştan sona takip et; haftanın kelime testini çöz."]
 ];
+/* ---------- BİLGİ HARİTASI (PDF kataloglarından derlendi) ----------
+   Amaç: "bunların hepsini bil" listesi. Her madde için kendi seviyeni işaretlersin.
+   [alan başlığı, alanın özü, [[madde, ne bilmelisin, nerede çalışılır?], …]]   ★ = ileri/derin konu */
+const LEVELS=["bilmiyorum","tanıyorum","uygulayabiliyorum","açıklayabiliyorum","tasarlayabiliyorum","araştırabiliyorum"];
+const DOMAINS=[
+["Temel bilgisayar bilimi ve BT altyapısı","Her şeyin altındaki zemin: veri nasıl temsil edilir, makine nasıl çalışır.",[
+ ["Sayı sistemleri ve veri temsili","İkilik, onaltılık, ASCII/UTF-8, Base64 ve byte sırası (endianness). Hex dökümünü okuyabilmek.","h01 · CyberChef"],
+ ["Bilgisayar mimarisi","CPU, register, önbellek, RAM, yığın (stack) ve yığıt (heap) ilişkisi; komut nasıl yürütülür.","h01"],
+ ["Veri yapıları ve algoritmalar","Liste, sözlük, ağaç, hash tablosu ve karmaşıklık (Big-O); log ve veri işlerken verimlilik.","h06–07"],
+ ["Ayrık matematik, olasılık, istatistik","Mantık, modüler aritmetik (kripto için), olasılık ve temel istatistik (anomali tespiti için).",""],
+ ["Veritabanı temelleri","İlişkisel model, SQL sorguları, indeks, NoSQL farkı; SQLi'yi anlamanın ön koşulu.","h12"],
+ ["Sanallaştırma ve lab kurulumu","VirtualBox/VMware/Proxmox, snapshot, ağ modları (NAT, host-only, internal).","h01, h31"],
+ ["BT altyapısı ve sistem yönetimi","Kullanıcı, yedekleme, yama, DNS/DHCP sunucusu yönetme deneyimi; savunmanın gündelik işi.","h31–32"]]],
+["İşletim sistemi iç yapısı ve yönetimi","Sistemi yüzeyden değil içeriden tanımak.",[
+ ["Windows iç yapısı","Süreç/thread, servisler, Registry, token ve yetkiler, Windows API, olay günlükleri.","h08"],
+ ["Active Directory ve Kerberos","Domain, DC, OU, GPO, güven ilişkileri; Kerberos bilet akışı (TGT, TGS) ve NTLM.","h14"],
+ ["Linux/Unix çekirdek ve izin modeli","Çekirdek/kullanıcı alanı, rwx ve SUID, sudo, systemd, cron, /proc.","h02–03"],
+ ["macOS iç yapısı","Gatekeeper, SIP, TCC izinleri, launchd; kurumlarda Mac sayısı artıyor.",""],
+ ["Mobil işletim sistemi mimarisi","Android ve iOS sandbox modeli, uygulama izinleri, imzalama.",""],
+ ["Süreç bellek yönetimi","Sanal bellek, sayfa tabloları, süreç adres alanı; bellek adli bilişiminin temeli.","h27"],
+ ["Sistem sertleştirme (hardening)","CIS Benchmark, gereksiz servisleri kapatma, en az yetki, güvenli yapılandırma.",""],
+ ["★ Koruma halkaları: Ring 3 → 0 → −1 → −2","Kullanıcı modu, çekirdek (Ring 0), hipervizör (Ring −1) ve SMM/firmware (Ring −2) ayrımı; rootkit/bootkit'lerin neden bu kadar tehlikeli olduğu ve Secure Boot'un neyi koruduğu.",""]]],
+["Ağ mimarisi ve protokoller","Trafiğin nasıl aktığını bilmeyen, saldırıyı da göremez.",[
+ ["OSI ve TCP/IP modeli","Katmanlar, kapsülleme, her katmanın protokolleri.","h04"],
+ ["Yönlendirme ve anahtarlama","VLAN, ARP, MAC tablosu, statik/dinamik yönlendirme.","h05"],
+ ["DNS mimarisi ve güvenliği","Çözümleme zinciri, kayıt tipleri, DNSSEC, DNS tünelleme ve zehirleme.","h05, h23"],
+ ["HTTP/HTTPS ve TLS el sıkışması","İstek/yanıt, başlıklar, çerezler; TLS 1.2/1.3 el sıkışması ve sertifika doğrulama.","h05, h10"],
+ ["VPN ve tünelleme","IPsec, WireGuard, OpenVPN, SSH tünelleri; güvenli bağlantının nasıl kurulduğu.","h11"],
+ ["Firewall, IDS/IPS mimarisi","Durumlu filtreleme, NGFW, imza ve anomali tabanlı tespit (Snort, Suricata).","h11"],
+ ["Trafik analizi ve paket inceleme","Wireshark/tcpdump filtreleri, akış takibi, PCAP okuma.","h05, h23"],
+ ["Bulut ağ mimarisi","VPC, subnet, security group, NACL, peering; buluttaki ağ sınırları.","h29"],
+ ["★ BGP, OSPF ve IPv6","İnternet omurgası nasıl yönlenir; BGP hijack olayları, IPv6 adresleme ve geçiş tünelleri.",""]]],
+["Programlama, scripting ve otomasyon","Araç kullanmakla araç yazabilmek arasındaki fark ustalığın göstergesidir.",[
+ ["Python","Otomasyon, log ayrıştırma, API çağrıları, küçük güvenlik araçları yazma.","h06–07, h33"],
+ ["Bash/Shell","Linux otomasyonu, boru hattı (pipe) ile hızlı görev zincirleme.","h07"],
+ ["PowerShell","Windows yönetimi, olay sorgulama; saldırganların da en sevdiği araç olduğu için tespiti önemli.","h08"],
+ ["C ve C++","Bellek yönetimi, işaretçiler; bellek taşması hatalarının neden oluştuğunu anlamak.",""],
+ ["Assembly (x86/x64, ARM)","Register, çağrı kuralları, stack frame; tersine mühendisliğin dili.",""],
+ ["Web geliştirme dilleri","HTML/JS, PHP, Node.js temelleri; web zafiyetlerini koddan okuyabilmek.","h12"],
+ ["Go ve Rust","Modern güvenlik araçlarının dilleri; Rust'ın bellek güvenliği modeli.",""],
+ ["API geliştirme ve otomasyon mimarisi","REST/JSON, kimlik doğrulama, rate limit; SOAR ve entegrasyon yazmak.","h33"]]],
+["Kriptografi ve veri koruma","Kriptoyu sadece kullanmak değil, neden güvenli/güvensiz olduğunu açıklayabilmek.",[
+ ["Simetrik şifreleme","AES, blok modları (GCM, CBC), anahtar yönetimi.","h10"],
+ ["Asimetrik şifreleme ve PKI","RSA, ECC, Diffie-Hellman; sertifika otoritesi, güven zinciri.","h10"],
+ ["Hash fonksiyonları ve bütünlük","SHA-2/3, tuzlama (salt), parola saklama (bcrypt, Argon2), HMAC.","h10"],
+ ["TLS/SSL protokol derinliği","Şifre takımları, forward secrecy, sertifika iptali; eski sürümlerin zaafları.","h10"],
+ ["Dijital imza ve kimlik doğrulama protokolleri","İmza, kod imzalama, FIDO2/WebAuthn mantığı.",""],
+ ["Kriptografik zafiyet analizi","Zayıf rastgelelik, ECB modu, padding oracle, anahtar tekrar kullanımı gibi hata sınıfları.","CryptoHack"],
+ ["Kuantum sonrası kriptografi","Shor algoritmasının RSA/ECC'ye etkisi; NIST FIPS 203/204/205 (ML-KEM, ML-DSA, SLH-DSA).",""]]],
+["Web ve uygulama güvenliği (AppSec)","En geniş saldırı yüzeyi: tarayıcıdan sunucuya uzanan uygulama katmanı.",[
+ ["OWASP Top 10","Güncel en kritik 10 web riski sınıfı ve her birinin önlemi.","h12"],
+ ["SQL injection","Neden oluşur, türleri, parametreli sorgu ile önlenmesi.","h12 · PortSwigger"],
+ ["XSS","Reflected, stored, DOM tabanlı; çıktı kodlama ve CSP ile önleme.","h12"],
+ ["CSRF ve SSRF","Kullanıcı adına istek yaptırma ve sunucuya iç kaynak çektirme; token ve izin listeleri.","h13"],
+ ["Kimlik doğrulama ve oturum hataları","Zayıf oturum yönetimi, JWT hataları, IDOR, parola sıfırlama açıkları.","h13"],
+ ["API güvenliği","OWASP API Top 10: BOLA, aşırı veri ifşası, rate limit eksikliği.",""],
+ ["Güvenli yazılım geliştirme (Secure SDLC)","Gereksinimden yayına kadar her aşamada güvenlik; kod incelemesi.",""],
+ ["SAST / DAST / IAST","Statik, dinamik ve etkileşimli test araç kategorileri; ne zaman hangisi.",""],
+ ["Web test araç ekosistemi","Burp Suite, OWASP ZAP, ffuf; proxy ile trafiği incelemek.","h13"]]],
+["Sızma testi metodolojisi","Yetkili saldırı simülasyonu: disiplinli bir süreç, rastgele denemeler değil.",[
+ ["Sızma testi yaşam döngüsü","Kapsam → keşif → tarama → sömürü → sömürü sonrası → raporlama.","THM Jr Penetration Tester"],
+ ["Endüstri metodolojileri","PTES, OSSTMM, NIST SP 800-115, OWASP WSTG.",""],
+ ["Keşif (reconnaissance)","Pasif ve aktif bilgi toplama farkı; hedef yüzeyini haritalama.","h11"],
+ ["Zafiyet değerlendirme ve önceliklendirme","CVSS v4, EPSS, tarama çıktısını gerçek risk bağlamına oturtma.","h30"],
+ ["Sömürü sonrası ve yanal hareket","Yetki yükseltme ve ağda yayılma kavramları; savunmada nasıl görüneceği.","h14"],
+ ["Kapsam, yetki ve kurallar","Yazılı izin, kapsam sınırları, Rules of Engagement. İzin yoksa test yoktur.",""],
+ ["Bulguların raporlanması","Yönetici özeti, teknik bulgu, kanıt, risk puanı, çözüm önerisi.",""]]],
+["Kırmızı takım ve adversary emulation","Gerçek bir tehdit aktörünü taklit ederek savunmayı ölçmek.",[
+ ["Komuta ve kontrol (C2) kavramı","Beacon, kanal, jitter mantığı; savunmada beaconing tespiti.","h23"],
+ ["MITRE ATT&CK","Taktik → teknik → alt teknik; tespit ve raporlamanın ortak dili.","h16"],
+ ["Adversary emulation planlama","Belirli bir APT'nin TTP'lerini senaryoya dökmek (ör. MITRE CTID planları).",""],
+ ["Tespit atlatma kavramları","Saldırganların EDR/AV'den nasıl saklanmaya çalıştığını kavramsal bilmek ki tespiti yazabilesin.",""],
+ ["Fiziksel ve sosyal mühendislik entegrasyonu","Kırmızı takım operasyonlarında insan ve bina katmanı.",""],
+ ["Mor takım işbirliği","Saldırı ile tespiti aynı masada test edip kural iyileştirmek.","h32"]]],
+["Mavi takım, SOC ve savunma operasyonları","Hedefin bu: alarmı görmek, anlamak, doğru kararı vermek.",[
+ ["SIEM","Log toplama, normalizasyon, korelasyon kuralları; Splunk, Elastic, Sentinel, Wazuh.","h21–22"],
+ ["Log analizi ve korelasyon","Windows Event ID'leri, Sysmon, auth.log; olayları zaman çizgisine dizmek.","h20"],
+ ["Tehdit avcılığı (threat hunting)","Hipotez tabanlı arama: alarm yokken saldırganı bulmak.",""],
+ ["EDR / XDR platformları","Uç nokta telemetrisi, süreç ağacı, izolasyon.","h25"],
+ ["SOAR ve güvenlik otomasyonu","Playbook ile tekrarlayan triyajı otomatikleştirmek.","h33"],
+ ["Tespit mühendisliği","Sigma/YARA/Suricata kuralı yazma, test etme, yanlış pozitif ayarlama.","h22"],
+ ["SOC işleyişi","L1/L2/L3 rolleri, vardiya, SLA, eskalasyon, metrikler (MTTD, MTTR).","h19"],
+ ["Aldatma teknolojileri (honeypot)","Sahte hedeflerle saldırganı erken yakalamak; canary token'lar.",""]]],
+["Adli bilişim ve olay müdahalesi (DFIR)","Ne olduğunu tahminle değil, kanıtla anlatabilmek.",[
+ ["Olay müdahale yaşam döngüsü","NIST 800-61: hazırlık, tespit, sınırlama, temizleme, kurtarma, dersler.","h27"],
+ ["Delil bütünlüğü ve gözetim zinciri","Hash ile doğrulama, write-blocker, belge zinciri.","h27"],
+ ["Disk adli bilişimi","Dosya sistemi artefaktları, silinmiş dosya, MFT, Prefetch, LNK.","h28"],
+ ["Bellek adli bilişimi","Volatility ile süreç, ağ bağlantısı, enjekte kod analizi.","h28"],
+ ["Ağ adli bilişimi","PCAP ve akış verisinden olayı yeniden kurmak.","h23"],
+ ["Mobil cihaz adli bilişimi","Mobil veri edinimi türleri ve artefaktları (kavramsal).",""],
+ ["Olay sonrası rapor","Zaman çizelgesi, kök neden, alınan dersler, öneriler.","h27"]]],
+["Zararlı yazılım analizi ve tersine mühendislik","Zararlıyı çalıştırmadan içini görebilmek.",[
+ ["Statik analiz","Hash, strings, PE başlıkları, import tablosu, entropi.","h15"],
+ ["Dinamik analiz ve sandbox","İzole ortamda davranış izleme: süreç, dosya, ağ, registry.","h15 · ANY.RUN"],
+ ["Disassembler ve decompiler","Ghidra, IDA, Binary Ninja ile derlenmiş kodu okumak.",""],
+ ["Debugger ile inceleme","x64dbg/GDB ile adım adım yürütme, breakpoint.",""],
+ ["Paketleyici ve gizleme teknikleri","Packer, obfuscation, anti-analiz hilelerini tanımak.",""],
+ ["Sınıflandırma ve imza yazma","YARA kuralı, aile benzerliği, IOC çıkarma.","h22"],
+ ["★ Fileless, polimorfik zararlı ve rootkit/bootkit","Diske dokunmadan bellekte çalışan, kendini sürekli değiştiren ve çekirdeğe gömülen zararlıların nasıl çalıştığı ve bellek analizi/EDR telemetrisiyle nasıl yakalandığı.",""]]],
+["Bulut, konteyner ve sanallaştırma güvenliği","Altyapı artık başkasının bilgisayarında; sorumluluk paylaşılıyor.",[
+ ["Paylaşılan sorumluluk modeli","IaaS/PaaS/SaaS'ta sağlayıcının ve senin sorumlulukların.","h29"],
+ ["Bulut IAM","AWS IAM, Entra ID, GCP IAM; politika, rol, en az yetki.","h29"],
+ ["CSPM","Yanlış yapılandırmaları sürekli tarayan araç kategorisi (ör. Prowler, ScoutSuite).",""],
+ ["Konteyner güvenliği (Docker)","İmaj taraması, root olmayan kullanıcı, izolasyon sınırları.",""],
+ ["Kubernetes güvenliği","RBAC, network policy, Pod Security Standards, secret yönetimi.",""],
+ ["Sunucusuz (serverless) güvenlik","Fonksiyon izinleri, olay enjeksiyonu, bağımlılık riski.",""],
+ ["Bulut ortamına özgü sızma testi","Sağlayıcı kurallarına uygun test; metadata servisi riskleri.","flaws.cloud"]]],
+["Mobil, IoT ve OT/ICS güvenliği","Bilgisayarın ötesi: telefon, akıllı cihaz, fabrika.",[
+ ["Mobil uygulama testi","OWASP MASVS/MASTG; Android/iOS uygulama analizi.",""],
+ ["IoT cihaz değerlendirmesi","Varsayılan parolalar, güvensiz güncelleme, açık seri portlar.",""],
+ ["ICS/SCADA mimarisi","PLC, HMI, Purdue modeli; IT ile OT farkı (önce erişilebilirlik).",""],
+ ["Endüstriyel protokoller","Modbus, DNP3, Profinet; çoğunda kimlik doğrulama yok.",""],
+ ["Kritik altyapı dayanıklılığı","Enerji, su, sağlık; IEC 62443 ve segmentasyon.",""],
+ ["Donanım güvenliği ve yonga analizi","Firmware çıkarma, UART/JTAG, güvenli önyükleme.",""],
+ ["★ Otomotiv, havacılık, uydu","CAN Bus (araç içi ağ), ADS-B (uçak konum yayını) ve uydu haberleşmesinin neden kimlik doğrulamasız olduğu ve hangi korumaların eklendiği.",""]]],
+["Kablosuz, RF ve fiziksel güvenlik","Havadaki sinyaller ve kapıdaki kilit de saldırı yüzeyidir.",[
+ ["Kablosuz ağ protokolleri","WPA2/WPA3, 802.1X, sahte erişim noktası riskleri.",""],
+ ["RF spektrum farkındalığı","SDR ile frekans, modülasyon, sinyal kavramları.",""],
+ ["RFID/NFC ilkeleri","125 kHz ve 13.56 MHz kartlar, klonlama riski, güvenli kart seçimi.",""],
+ ["Fiziksel güvenlik testi prensipleri","Kuyruktan girme (tailgating), rozet, kamera; yalnızca yazılı yetkiyle.",""],
+ ["Sinyal istihbaratı farkındalığı","SIGINT kavramı, GPS sahteciliği, hücresel ağ riskleri.",""],
+ ["★ Yan kanal (side-channel) saldırıları","Güç tüketimi, zamanlama, elektromanyetik yayılım ve ses üzerinden anahtar sızması; sabit zamanlı kod gibi önlemler.","ChipWhisperer eğitimleri"]]],
+["Kimlik ve erişim yönetimi (IAM)","Saldırıların çoğu bir kimliğin ele geçirilmesiyle başlar.",[
+ ["Kimlik yaşam döngüsü","İşe giriş, rol değişikliği, işten çıkış (joiner-mover-leaver).",""],
+ ["MFA mimarisi","Faktör türleri, MFA yorgunluğu, oltalamaya dayanıklı MFA (FIDO2).","h09"],
+ ["SSO ve federasyon","SAML, OAuth2, OpenID Connect; token akışları.",""],
+ ["Ayrıcalıklı erişim yönetimi (PAM)","Yönetici hesaplarının kasası, oturum kaydı, tam zamanında yetki.",""],
+ ["AD saldırı yüzeyi farkındalığı","Kerberoasting, pass-the-hash, DCSync gibi tekniklerin ne olduğu ve hangi olaylarla tespit edildiği.","h14"],
+ ["Zero Trust kimlik modeli","Asla güvenme, her zaman doğrula; cihaz + kullanıcı + bağlam.",""]]],
+["Sosyal mühendislik, OSINT ve insan faktörü","En güçlü teknik savunma bile bir tıklamayla aşılabilir.",[
+ ["OSINT metodolojisi","Açık kaynaklardan sistematik bilgi toplama; yalnızca etik ve yasal sınırlar içinde.","h26 · OSINT Framework"],
+ ["Oltalama farkındalık eğitimi tasarımı","Kurum için simülasyon ve eğitim programı kurmak.","h24"],
+ ["Pretexting ve ikna psikolojisi","Otorite, aciliyet, merak gibi tetikleyiciler; çalışanları bunlara karşı hazırlamak.",""],
+ ["Fiziksel sosyal mühendislik","Kılık, sahte ziyaretçi senaryoları; resepsiyon prosedürleri.",""],
+ ["İçeriden tehdit yönetimi","Kötü niyetli ya da ihmalkâr çalışan riskini tespit ve azaltma.",""],
+ ["Güvenlik kültürü","Güvenliği cezayla değil, alışkanlıkla yerleştirmek.",""],
+ ["★ OpSec ve anonimlik","Tor, Tails, Whonix, Qubes; steganografi ile veri gizleme kavramı ve DLP ile nasıl yakalandığı.",""]]],
+["Tehdit istihbaratı ve savunma stratejisi","Neyle karşı karşıya olduğunu bilmeyen savunma kör dövüşür.",[
+ ["Tehdit istihbaratı türleri","Stratejik, operasyonel, taktik, teknik CTI.","h26"],
+ ["IOC ve TTP tabanlı tespit","Pyramid of Pain: hash'ten davranışa; TTP neden daha kalıcı.","h26"],
+ ["Tehdit aktörü profilleme","APT grupları, motivasyon, hedef sektör, araç seti.","h26"],
+ ["STIX / TAXII","İstihbarat paylaşım standartları; MISP, OpenCTI.","h26"],
+ ["Karanlık ağ izleme farkındalığı","Sızan veri ve kimlik bilgisi ticaretinin kurumsal riske etkisi.",""],
+ ["Savunma stratejisi ve olgunluk modelleri","NIST CSF 2.0 katmanları, C2M2 gibi olgunluk ölçümü.","h16"]]],
+["Güvenlik mimarisi ve tehdit modelleme","Sonradan yamamak yerine baştan güvenli tasarlamak.",[
+ ["Derinlemesine savunma","Tek kontrole güvenmeden katmanlı savunma.","h11"],
+ ["Zero Trust mimarisi","NIST SP 800-207; mikro segmentasyon, sürekli doğrulama.",""],
+ ["Tehdit modelleme (STRIDE, DREAD, PASTA)","Bir sistemi tasarım aşamasında tehditlere göre çözümlemek.",""],
+ ["Ağ segmentasyonu","VLAN, DMZ, yönetim ağı ayrımı; yanal hareketi zorlaştırmak.","h11"],
+ ["Referans mimariler","SABSA, bulut sağlayıcı güvenlik referans mimarileri.",""],
+ ["İş sürekliliği ve felaket kurtarma","Yedek, RTO/RPO, fidye yazılımına karşı değiştirilemez yedek.",""]]],
+["DevSecOps ve tedarik zinciri","Güvenlik ilk satır kodla başlar.",[
+ ["CI/CD boru hattı güvenliği","Pipeline izinleri, imzalı derleme, gizli bilgi sızıntısı.",""],
+ ["Bağımlılık taraması (SCA)","Açık kaynak kütüphanelerdeki bilinen zafiyetleri izlemek.",""],
+ ["SBOM","Yazılım malzeme listesi: içinde ne var? (SPDX, CycloneDX).",""],
+ ["Altyapı kodu (IaC) güvenliği","Terraform/K8s manifest taraması (Checkov, tfsec).",""],
+ ["Gizli bilgi yönetimi","Vault, secret manager; repoda anahtar bırakmamak (gitleaks).",""],
+ ["Tedarik zinciri saldırıları","SolarWinds, xz-utils gibi vakalar; SLSA ve NIST SP 800-161.",""]]],
+["Yapay zekâ, kuantum ve gelecek alanlar","Bugünün ileri konusu yarının temel bilgisi.",[
+ ["AI/ML güvenliği","Model hırsızlığı, adversarial örnekler, MITRE ATLAS.",""],
+ ["LLM güvenliği","Prompt injection, veri sızıntısı, OWASP LLM Top 10.",""],
+ ["Güvenlik operasyonlarında yapay zekâ","Anomali tespiti, otomatik triyaj; sınırları ve yanlış pozitif riski.",""],
+ ["Kuantum hesaplama tehdidi","\"Şimdi topla, sonra çöz\" riski; hangi algoritmalar etkilenir.",""],
+ ["Post-kuantum geçiş stratejileri","Kripto envanteri, hibrit TLS, kripto çevikliği.",""],
+ ["Gelişen alan takibi","Yeni alanları hype ile gerçeği ayırarak izleme alışkanlığı.",""],
+ ["★ Veri zehirleme (data poisoning)","Eğitim verisini bozarak modelin kararını saptırma; veri kökeni ve model izleme ile savunma.",""]]],
+["GRC, hukuk ve etik","Mesleğin çekirdeği: yetkisiz erişim hiçbir gerekçeyle meşru değildir.",[
+ ["Risk yönetimi çerçeveleri","NIST RMF, ISO 27005; risk = olasılık × etki.","h16"],
+ ["Uluslararası ve yerel standartlar","ISO 27001, PCI DSS, SOC 2, CIS Controls v8.1.","h16"],
+ ["Veri koruma mevzuatı","KVKK, GDPR; veri ihlali bildirimi.",""],
+ ["Siber suç mevzuatı ve yetki","TCK 243–245 (bilişim suçları); izinsiz erişimin hukuki sonucu.",""],
+ ["Sorumlu açıklama","Bulunan zafiyeti üreticiye etik ve yapılandırılmış biçimde bildirmek.",""],
+ ["Politika ve prosedür yazımı","Parola, erişim, olay müdahale politikaları.",""],
+ ["Mesleki etik","(ISC)² ve benzeri etik kuralları; güvenin mesleği.",""]]],
+["Sertifika ve pratik kanıt","Bilgi teoride kalırsa eksik; sektör kanıt ister.",[
+ ["Giriş sertifikaları","Security+, Network+, CC; temel kavramsal olgunluk.","h17–18"],
+ ["Saldırgan güvenlik sertifikaları","OSCP, PNPT, OSWE, CEH; uygulamalı sızma testi.",""],
+ ["Savunma ve yönetim sertifikaları","BTL1, SAL1, CySA+, GCIH; ileride CISSP, CISM.","h35–36"],
+ ["Bulut güvenliği sertifikaları","AWS Security Specialty, AZ-500, CCSK.",""],
+ ["CTF pratiği","Jeopardy ve attack-defense; TryHackMe, HackTheBox, picoCTF.","h34"],
+ ["Bug bounty","Yalnızca programın yazılı kapsamında, kurallara uyarak (HackerOne, Bugcrowd).",""],
+ ["Kişisel lab ve portföy","Homelab, writeup'lar, GitHub projeleri.","h31–33"]]],
+["Sürekli öğrenme ve topluluk","Bu alanda \"bitirdim\" diye bir an yoktur.",[
+ ["Konferans ve etkinlikler","DEF CON, Black Hat, BSides; konuşma kayıtlarını izlemek.",""],
+ ["Araştırmacı ve kurum blogları","Vendor araştırma blogları, DFIR Report, Krebs on Security.",""],
+ ["CVE ve zafiyet duyuruları","NVD, CISA KEV listesi; haftalık takip rutini.","h30"],
+ ["Topluluk katılımı","Discord/forum toplulukları, yerel buluşmalar.",""],
+ ["Mentorluk ve bilgi paylaşımı","Öğrendiğini yazmak ve anlatmak (blog, writeup).","h40"],
+ ["Kişisel güncel kalma rutini","Haftalık okuma listesi, RSS, podcast.",""]]],
+["Zihniyet ve kariyer becerileri","Teknik bilgi doğru zihniyetle birleşmezse yarım kalır.",[
+ ["Meraklı ve şüpheci zihniyet","Her sistemi \"bu neden güvenli/güvensiz?\" sorusuyla incelemek.",""],
+ ["Sabır ve metodik çalışma","Karmaşık sorunu adım adım çözmek; not tutma disiplini.",""],
+ ["Yazılı ve sözlü iletişim","Teknik bulguyu yöneticiye anlaşılır anlatmak.","İngilizce bloğu"],
+ ["Takım çalışması","Geliştirici, yönetici, hukuk ekipleriyle ortak dil.",""],
+ ["Stres ve kriz yönetimi","Olay anında sakin kalmak, önceliklendirmek.","h27"],
+ ["Alçakgönüllülük","\"Bilmiyorum, öğreneceğim\" diyebilmek.",""]]]
+];
+// Şapka renkleri: [ad, İngilizce, niyet, yasal durum, açıklama]
+const HATS=[
+["Beyaz şapka","White Hat","Kurumları korumak, açık bulmak","İzinli, yasal","Etik hacker. Yazılı izinle sızma testi yapar, bulduğunu yalnızca sahibine raporlar ve kapatılmasına yardım eder. Bug bounty programları da bu alandadır."],
+["Siyah şapka","Black Hat","Para, veri hırsızlığı, sabotaj","İzinsiz, suç","Siber suçlu. Fidye yazılımı, veri hırsızlığı, DDoS. Savunmacı olarak bu grubun yöntemlerini tanıman gerekir ki tespit edebilesin."],
+["Gri şapka","Gray Hat","Merak, ödül, kendini kanıtlama","İzinsiz, yine suç","İzin almadan sisteme girip sonra haber verir. Niyet kötü olmasa da izinsiz erişim suçtur; kurumlar çoğu zaman dava açar."],
+["Kırmızı şapka","Red Hat","Siyah şapkalıları durdurmak","Yasadışı (hack-back)","Kanunsuz kahraman: saldırgana karşı saldırır. Niyeti iyi olsa da karşı saldırı da suçtur. (Kurumsal Red Team ile karıştırma: o izinli bir testtir.)"],
+["Mavi şapka","Blue Hat","Ürünü çıkmadan test etmek / savunmak","Davetli, yasal","Üç anlamı var: yayından önce davet edilen dış test uzmanları (Microsoft BlueHat), intikam için basit saldırı yapanlar (nadir kullanım) ve kurumsal savunma ekibi (Blue Team)."],
+["Yeşil şapka","Green Hat","Öğrenmek","Yasal sınırlar içinde","Acemi ama meraklı öğrenci. Aracın nasıl çalıştığını anlamak ister; TryHackMe, HTB ve CTF'lerde pratik yapar. Şu anki yerin burası."],
+["Mor şapka / Purple Team","Purple","Saldırı ve savunmayı birleştirmek","İzinli","Saldırıyı dener, sonra \"neden göremedik?\" diye tespiti iyileştirir. Modern SOC'ların en aranan becerisi."],
+["Sarı şapka","Yellow Hat","Sosyal mühendislik / mimari","Duruma göre","Bazı kaynaklarda insanları hedefleyen sosyal mühendislik uzmanı, bazılarında güvenlik mimarı anlamında kullanılır."],
+["Turuncu şapka","Orange Hat","Sosyal medya / bilgi operasyonu","Duruma göre","Literatürde yerleşik değildir; bazı kaynaklarda sosyal medya ve dezenformasyon odaklı profiller için kullanılır."],
+["Script kiddie","Script Kiddie","Gösteriş","Çoğunlukla izinsiz","Başkasının aracını nasıl çalıştığını bilmeden kullanır. Yeşil şapkadan farkı: öğrenmek değil sonuç ister."],
+["Hacktivist","Hacktivist","İdeoloji, siyasi mesaj","İzinsiz, suç","Siyasi/sosyal amaçla site bozma, DDoS, veri sızdırma yapar."],
+["Devlet destekli / APT","Nation-state","Casusluk, sabotaj","Devlet adına","Gelişmiş, kalıcı tehdit (APT). Uzun süre fark edilmeden içeride kalır. Tehdit istihbaratının ana konusu."]
+];
+// Yazılım araçları: [kategori, [[araç, ne işe yarar]]]
+const TOOLS=[
+["Güvenlik işletim sistemleri",[["Kali Linux","Sızma testi araçlarıyla gelen Debian tabanlı dağıtım."],["Parrot Security OS","Kali alternatifi; gizlilik araçları da içerir."],["BlackArch","Arch tabanlı, binlerce araçlı dağıtım."],["Athena OS","Öğrenme ve pentest odaklı yeni dağıtım."],["FLARE VM","Windows üzerinde zararlı yazılım analizi ortamı."],["REMnux","Linux tabanlı zararlı yazılım analizi dağıtımı."],["CSI Linux","OSINT ve adli bilişim dağıtımı."],["Tails","Her açılışta sıfırlanan, Tor üzerinden çalışan anonim sistem."],["Qubes OS","Uygulamaları ayrı sanal makinelerde izole eden sistem."],["Whonix","Tor ağ geçidi ve iş istasyonunu ayıran gizlilik sistemi."]]],
+["Ağ keşfi ve analizi",[["Nmap","Port ve servis tarama; ağ envanteri."],["Wireshark","Paket yakalama ve protokol çözümleme."],["tcpdump","Komut satırı paket yakalama."],["Zeek","Ağ trafiğinden yapılandırılmış log üretir."],["Suricata / Snort","İmza tabanlı IDS/IPS."],["Masscan","Çok hızlı geniş ölçekli port tarayıcı."],["Netcat","Ağın \"İsviçre çakısı\": bağlantı, dinleme, test."],["Responder","LLMNR/NBT-NS zehirleme aracı; savunmada bu protokolleri kapatmanın nedeni."]]],
+["Web güvenliği",[["Burp Suite","Web proxy: istekleri yakala, değiştir, test et."],["OWASP ZAP","Açık kaynak web zafiyet tarayıcı ve proxy."],["ffuf / Gobuster","Dizin ve parametre keşfi (fuzzing)."],["sqlmap","SQL injection test otomasyonu."],["Nikto","Web sunucusu yapılandırma tarayıcı."]]],
+["Sömürü ve sızma testi çerçeveleri",[["Metasploit","Exploit ve payload çerçevesi; lab'da kavramları görmek için."],["Impacket","Windows protokolleriyle konuşan Python kütüphanesi."],["BloodHound","AD ilişkilerini grafikle gösterir; savunmacılar da saldırı yollarını kapatmak için kullanır."],["Nessus / OpenVAS","Zafiyet tarayıcıları."],["Caldera / Atomic Red Team","ATT&CK tekniklerini simüle edip tespiti test etmek."]]],
+["Parola güvenliği",[["Hashcat","GPU ile hash kırma; zayıf parolanın neden tehlikeli olduğunu gösterir."],["John the Ripper","Klasik parola denetleme aracı."],["Hydra","Ağ servislerine parola deneme; savunmada hesap kilitleme ve MFA gerekçesi."],["CeWL / wordlist'ler","Hedefe özel sözlük üretimi; rockyou gibi listeler."]]],
+["Tersine mühendislik ve zararlı analizi",[["Ghidra","NSA'nın açık kaynak decompiler'ı."],["IDA Pro / Free","Endüstri standardı disassembler."],["x64dbg","Windows debugger."],["Radare2 / Cutter","Açık kaynak RE çerçevesi."],["PEStudio","PE dosyası statik analiz."],["YARA","Desen tabanlı zararlı tespit kuralları."],["CyberChef","Kodlama, şifre çözme, veri dönüştürme \"mutfağı\"."],["ANY.RUN / Cuckoo","Etkileşimli ve otomatik sandbox."]]],
+["SIEM, tespit ve EDR",[["Splunk","SPL ile log arama ve korelasyon."],["Elastic (ELK)","Elasticsearch + Kibana; KQL sorguları."],["Wazuh","Açık kaynak SIEM/XDR; homelab için ideal."],["Microsoft Sentinel","Bulut SIEM; KQL."],["Sysmon","Windows için ayrıntılı süreç/ağ telemetrisi."],["Sigma","SIEM'den bağımsız tespit kuralı formatı."],["Velociraptor","Uç nokta görünürlüğü ve olay müdahalesi."],["TheHive / Cortex","Olay yönetimi ve analiz otomasyonu."]]],
+["Adli bilişim",[["Autopsy / Sleuth Kit","Disk imajı inceleme."],["FTK Imager","Disk ve bellek imajı alma."],["Volatility","Bellek dökümü analizi."],["KAPE","Hızlı artefakt toplama."],["Eric Zimmerman araçları","Windows artefakt ayrıştırıcıları (MFT, LNK, Registry)."],["Plaso / log2timeline","Süper zaman çizelgesi oluşturma."]]],
+["OSINT",[["Maltego","İlişki grafiği ile bilgi bağlama."],["theHarvester","E-posta, alt alan adı toplama."],["Shodan / Censys","İnternete açık cihaz arama motorları."],["SpiderFoot","Otomatik OSINT taraması."],["OSINT Framework","Kategorilere ayrılmış OSINT kaynak haritası."]]],
+["Bulut ve DevSecOps",[["Prowler / ScoutSuite","Bulut yapılandırma denetimi."],["Trivy","Konteyner imajı ve IaC taraması."],["Checkov","IaC güvenlik taraması."],["gitleaks / trufflehog","Repoda unutulmuş anahtar tespiti."],["Semgrep","Kural tabanlı statik kod analizi."]]]
+];
+// Donanımlar: [kategori, [[cihaz, ne yapar, nasıl korunulur]]]
+const HW=[
+["USB / HID enjeksiyon",[["USB Rubber Ducky","Klavye gibi görünüp saniyeler içinde komut yazar.","USB cihaz kontrolü, kilitli ekran, bilinmeyen USB takmama."],["Bash Bunny","Klavye + ağ kartı + depolama taklidi yapabilen çok amaçlı USB.","USB izin listesi, EDR ile yeni HID uyarısı."],["O.MG Cable / Plug","Sıradan şarj kablosu görünümünde gizli implant.","Kaynağı bilinmeyen kablo kullanmama, veri engelleyici."],["Key Croc","Klavye ile bilgisayar arasına giren keylogger.","Fiziksel kontrol, klavye hattını gözden geçirme."],["P4wnP1 / Digispark / Malduino","Raspberry Pi Zero veya ATtiny ile yapılan ucuz BadUSB'ler.","Aynı USB kontrolleri."],["USB Killer","USB hattına yüksek voltaj basıp donanımı yakar.","USB port kilitleri, fiziksel erişim kontrolü."]]],
+["Ağ implantları",[["LAN Turtle","Ağ adaptörü kılığında uzaktan erişim implantı.","802.1X port güvenliği, bilinmeyen cihaz tespiti (NAC)."],["Packet Squirrel","Hat arasına girip trafik yakalayan cihaz.","Kablo ve port denetimi, şifreli protokoller."],["Shark Jack","Takılınca otomatik ağ keşfi yapan mini cihaz.","NAC, boş portları kapatma."],["Throwing Star LAN Tap","Pasif Ethernet dinleme ucu.","Şifreli iletişim (TLS), kablo güvenliği."],["Plunder Bug","USB-C ile pasif LAN dinleme.","Aynı."],["Screen Crab / VideoGhost","HDMI hattından ekran görüntüsü yakalar.","Ekran kablolarının fiziksel denetimi."],["Signal Owl","Wi-Fi ortamında uzaktan payload çalıştıran implant.","Kablosuz izleme (WIDS)."]]],
+["Wi-Fi",[["WiFi Pineapple","Sahte erişim noktası ve Wi-Fi denetim platformu.","WPA3, 802.1X, açık ağlara otomatik bağlanmama."],["Alfa adaptörleri","Monitor mode destekli yüksek kazançlı Wi-Fi kartı.","WIDS ile anormal yayın tespiti."],["ESP32 Marauder / Deauther","Wi-Fi/BLE tarama ve deauth testi yapan ucuz kart.","802.11w (yönetim çerçevesi koruması), WPA3."],["Pwnagotchi","Yapay zekâ ile WPA el sıkışması toplayan oyuncak-cihaz.","Güçlü Wi-Fi parolası, WPA3."]]],
+["Yazılım tanımlı radyo (SDR)",[["RTL-SDR","Ucuz alıcı; uçak (ADS-B), hava durumu, radyo dinleme. Öğrenmeye en iyi başlangıç.","—"],["HackRF One","Geniş bantlı alıcı-verici SDR.","Şifreli ve kayan kodlu (rolling code) RF sistemleri."],["BladeRF / LimeSDR / USRP","Profesyonel SDR'ler; hücresel ve araştırma.","Aynı."],["Yard Stick One","Sub-GHz (kapı, alarm, kumanda) alıcı-verici.","Kayan kod, şifreli kumanda."],["Ubertooth One","Bluetooth Classic/BLE dinleme.","BLE eşleştirme güvenliği, güncel firmware."],["Zigbee dongle (CC2531)","Akıllı ev ağlarını dinleme.","Zigbee ağ anahtarı güvenliği."]]],
+["RFID / NFC",[["Flipper Zero","Sub-GHz, RFID, NFC, IR, iButton çok amaçlı cihaz.","Şifreli kartlar (DESFire EV2/EV3), kayan kod."],["Proxmark3 RDV4","RFID araştırmanın standart aracı.","125 kHz kartlardan vazgeçmek, şifreli kart."],["Chameleon Mini/Ultra","Kart emülasyonu ve okuma.","Aynı."],["ACR122U","Masaüstü NFC okuyucu/yazıcı.","Aynı."],["MagSpoof","Manyetik şerit kart emülasyonu.","Çipli/temassız ödeme."],["HydraNFC / Hunter Cat","NFC dinleme ve kart okuyucu skimmer tespiti.","Skimmer kontrolü."]]],
+["Donanım hacking",[["Bus Pirate","UART, SPI, I²C gibi veri yollarıyla konuşan arayüz.","Üretim cihazlarında hata ayıklama portlarını kapatmak."],["JTAGulator","Karttaki JTAG/UART pinlerini otomatik bulur.","JTAG kilitleme, epoksi."],["Tigard / HydraBus / GreatFET / Glasgow","Çok protokollü donanım arayüzleri.","Aynı."],["UART/FTDI adaptörleri","Seri konsola erişim.","Seri konsolu parolayla korumak / kapatmak."],["Lojik analizör (Saleae)","Dijital sinyalleri kaydedip çözümler.","—"],["ChipWhisperer","Yan kanal ve hata enjeksiyonu (glitch) eğitim platformu.","Sabit zamanlı kriptografi, glitch tespiti."]]],
+["Adli bilişim ve fiziksel",[["Write-blocker / disk kopyalayıcı","Delili değiştirmeden imaj almak.","—"],["Cellebrite UFED / GrayKey","Kolluk için mobil veri edinimi.","Güncel işletim sistemi, güçlü parola."],["Faraday çantası","Cihazı tüm sinyallerden yalıtır; delilin uzaktan silinmesini önler.","—"],["Kilit açma setleri","Fiziksel güvenlik testinin klasik aracı (yasal ve izinli kullanım).","Yüksek güvenlikli silindir, alarm, kamera."],["Kapı altı / mandal araçları","Kapıların mekanik zayıflıkları.","Mandal koruma, doğru kapı donanımı."],["Uzak rozet okuyucular","Rozeti mesafeden okumaya çalışan cihazlar.","Şifreli kart, RF koruyucu kılıf."]]]
+];
+// Standartlar ve çerçeveler: [kurum, ad, neden önemli]
+const STDS=[
+["NIST","Cybersecurity Framework (CSF) 2.0","Yönet, Tanımla, Koru, Tespit et, Müdahale et, Kurtar: güvenliğin üst seviye zihinsel modeli."],
+["NIST","NICE Framework (SP 800-181r1)","Siber güvenlik rollerini ve becerilerini tanımlar; kariyer haritası."],
+["NIST","SP 800-61","Olay müdahale rehberi."],
+["NIST","SP 800-115","Güvenlik testi ve değerlendirme teknik rehberi."],
+["NIST","SP 800-207","Zero Trust mimarisi."],
+["NIST","SP 800-161r1","Tedarik zinciri risk yönetimi."],
+["NIST","FIPS 203 / 204 / 205","Post-kuantum kriptografi standartları."],
+["CIS","Critical Security Controls v8.1","Önceliklendirilmiş 18 temel kontrol; nereden başlanır sorusunun cevabı."],
+["CIS","Benchmarks","İşletim sistemi ve servisler için sertleştirme rehberleri."],
+["OWASP","Top 10:2025","Web uygulama riskleri."],
+["OWASP","API Security Top 10","API riskleri."],
+["OWASP","LLM Top 10","Büyük dil modeli uygulamaları riskleri."],
+["OWASP","ASVS / MASVS / WSTG","Uygulama güvenliği doğrulama ve test rehberleri."],
+["MITRE","ATT&CK","Saldırgan taktik ve teknik bilgi tabanı."],
+["MITRE","D3FEND","Savunma tekniklerinin bilgi tabanı."],
+["MITRE","CWE / CAPEC","Yazılım zafiyet ve saldırı örüntüsü sınıflandırmaları."],
+["MITRE","ATLAS","Yapay zekâ sistemlerine yönelik saldırılar."],
+["FIRST","CVSS v4 / EPSS","Zafiyet şiddet puanı ve sömürülme olasılığı."],
+["CVE / CISA","CVE Programı, KEV listesi","Zafiyet kimlikleri ve aktif sömürülen açıklar."],
+["Sigma","Sigma kural spesifikasyonu","SIEM'den bağımsız tespit kuralları."],
+["YARA","YARA","Zararlı yazılım desen kuralları."],
+["FIDO / W3C","FIDO2 / WebAuthn","Oltalamaya dayanıklı, parolasız kimlik doğrulama."],
+["ISO/IEC","27001 / 27002 / 27005","Bilgi güvenliği yönetim sistemi, kontroller ve risk."],
+["ISA/IEC","62443","Endüstriyel otomasyon güvenliği."],
+["Lockheed Martin","Cyber Kill Chain","Saldırının 7 aşaması."],
+["KVKK / GDPR","Veri koruma mevzuatı","Kişisel veri işleme ve ihlal bildirimi yükümlülükleri."]
+];
+// Harita kimlikleri: tüm takip edilebilir maddeler tek listede
+const MAP_ITEMS=[
+ ...DOMAINS.flatMap((d,di)=>d[2].map((it,ii)=>({id:"d"+di+"-"+ii,sec:"alan",grp:d[0],t:it[0],d:it[1],w:it[2]}))),
+ ...HATS.map((x,i)=>({id:"s"+i,sec:"sapka",grp:"Şapka renkleri",t:x[0]+" ("+x[1]+")",d:x[4],w:x[2]+" · "+x[3]})),
+ ...TOOLS.flatMap((c,ci)=>c[1].map((x,i)=>({id:"t"+ci+"-"+i,sec:"arac",grp:c[0],t:x[0],d:x[1],w:""}))),
+ ...HW.flatMap((c,ci)=>c[1].map((x,i)=>({id:"h"+ci+"-"+i,sec:"donanim",grp:c[0],t:x[0],d:x[1],w:"Korunma: "+x[2]}))),
+ ...STDS.map((x,i)=>({id:"k"+i,sec:"standart",grp:x[0],t:x[1],d:x[2],w:""}))
+];
+const MAP_SECS=[["alan","Yetkinlik"],["sapka","Şapkalar"],["arac","Araçlar"],["donanim","Donanım"],["standart","Standartlar"],["kart","Kartla çalış"]];
+
 const ALLOC={2:{typing:15,cyber:60,english:30,github:15},3:{typing:20,cyber:95,english:40,github:25},4:{typing:25,cyber:130,english:55,github:30}};
 const SRS_GAP=[0,0,1,3,7,14,30]; // kutu 1..6 → gün
 
@@ -409,12 +687,12 @@ function srsMark(kind,id,correct){
 
 /* ======================= GÖRÜNÜMLER ======================= */
 const UI={view:"bugun",busy:false,quiz:null,testTab:"siber"};
-const VIEWS={bugun:vToday,yazma:vTyping,test:vTest,ilerleme:vProgress,plan:vPlan,ayarlar:vSettings};
+const VIEWS={bugun:vToday,yazma:vTyping,test:vTest,ilerleme:vProgress,plan:vPlan,harita:vMap,ayarlar:vSettings};
 function route(){const h=location.hash.slice(1);UI.view=VIEWS[h]?h:"bugun";UI.busy=false;render()}
 function render(){
   document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+UI.view?"page":"false"));
   const v=$("#view");v.innerHTML="";
-  if(!profile()&&UI.view!=="plan"){v.append(vSetup());return}
+  if(!profile()&&UI.view!=="plan"&&UI.view!=="harita"){v.append(vSetup());return}
   v.append(VIEWS[UI.view]());
 }
 const h=(html)=>{const t=document.createElement("template");t.innerHTML=html.trim();return t.content};
@@ -477,6 +755,8 @@ function vToday(){
     <div class="row"><button class="primary" id="tr">İngilizceye çevir ve GitHub'a hazırla</button><span class="muted" id="trmsg" style="font-size:13px"></span></div>
     <div id="trout" style="display:flex;flex-direction:column;gap:10px"></div>
   </section>`);
+  const dc=dailyConcept();
+  f.append(h(`<section class="card"><span class="tag">günün kavramı · bilgi haritası</span><p style="font-size:17px;font-weight:600">${esc(dc.t)}</p><p>${esc(dc.d)}</p><p class="muted" style="font-size:13px">${esc(dc.grp)}${dc.w?" · Nerede: "+esc(dc.w):""}</p><div class="row">${lvlSelect(dc.id)}<a class="btn" href="#harita">Haritayı aç</a></div></section>`));
   const out=f.querySelector("#trout");
   if(doc.en)renderEn(out,doc.en,doc.enTips||[],L);
   f.querySelector("#tr").onclick=()=>translateNote(L);
@@ -854,6 +1134,84 @@ function vPlan(){
   });
   return f;
 }
+
+/* ---------- bilgi haritası ---------- */
+const mapDoc=()=>getDoc("map",null)||{l:{}};
+const lvl=id=>mapDoc().l[id]||0;
+function setLvl(id,v){const m=mapDoc();m.l={...m.l,[id]:Math.max(0,Math.min(5,+v||0))};putDoc("map",m)}
+function mapStats(items){const n=items.length,sum=items.reduce((s,x)=>s+lvl(x.id),0),known=items.filter(x=>lvl(x.id)>=1).length,used=items.filter(x=>lvl(x.id)>=2).length;return {n,known,used,pct:n?Math.round(sum/(n*5)*100):0}}
+function lvlSelect(id){return `<select class="lvl" data-id="${id}" aria-label="seviye">${LEVELS.map((l,i)=>`<option value="${i}" ${lvl(id)===i?"selected":""}>${i} · ${l}</option>`).join("")}</select>`}
+function dailyConcept(){
+  const pool=MAP_ITEMS.filter(x=>x.sec==="alan"&&lvl(x.id)===0),list=pool.length?pool:MAP_ITEMS.filter(x=>x.sec==="alan");
+  const t=today();let hsh=0;for(const c of t)hsh=(hsh*31+c.charCodeAt(0))>>>0;return list[hsh%list.length];
+}
+function vMap(){
+  UI.mapTab=UI.mapTab||"alan";UI.mapQ=UI.mapQ||"";
+  const f=h(`
+  <section class="card">
+    <span class="tag">bilgi haritası · ${MAP_ITEMS.length} madde</span>
+    <h2>Bilmen gereken her şey, tek yerde</h2>
+    <p class="muted" style="font-size:14px">24 yetkinlik alanı, şapka renkleri, yazılım araçları, donanımlar ve standartlar. Günlük ders planı (TryHackMe, CTF, lab) aynen duruyor; bu sekme onun üstündeki büyük resim. Her maddede kendi seviyeni seç; ★ işaretliler ileri/derin konular.</p>
+    <div class="stats" id="mapsum"></div>
+    <p class="muted" style="font-size:13px">Seviyeler: ${LEVELS.map((l,i)=>`<b>${i}</b> ${l}`).join(" · ")}. "Tanıyorum" = ne olduğunu biliyorum; "uygulayabiliyorum" = lab'da yaptım; "açıklayabiliyorum" = birine anlatabilirim.</p>
+  </section>
+  <section class="card">
+    <div class="seg" role="group" aria-label="bölüm" style="flex-wrap:wrap">${MAP_SECS.map(([k,n])=>`<button data-sec="${k}" aria-pressed="${UI.mapTab===k}">${n}</button>`).join("")}</div>
+    <input id="mapq" type="search" placeholder="Ara: kerberos, flipper, sigma…" value="${esc(UI.mapQ)}" style="width:100%" ${UI.mapTab==="kart"?"hidden":""}>
+    <div id="maplist" style="display:flex;flex-direction:column;gap:4px"></div>
+  </section>`);
+  paintMapSum(f.querySelector("#mapsum"));
+  const list=f.querySelector("#maplist");
+  f.querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>{UI.mapTab=b.dataset.sec;UI.card=null;render()});
+  f.querySelector("#mapq").addEventListener("input",e=>{UI.mapQ=e.target.value;paintMapList($("#maplist"))});
+  paintMapList(list);
+  return f;
+}
+function paintMapSum(el){
+  el=el||$("#mapsum");if(!el)return;
+  const all=mapStats(MAP_ITEMS),core=mapStats(MAP_ITEMS.filter(x=>x.sec==="alan"));
+  el.innerHTML=`<div class="stat"><small>genel hakimiyet</small><b>%${all.pct}</b><div class="bar"><i style="width:${all.pct}%"></i></div></div><div class="stat"><small>tanıdığın madde</small><b>${all.known}/${all.n}</b></div><div class="stat"><small>yetkinlik alanları</small><b>%${core.pct}</b><small>${core.used} maddeyi uygulamışsın</small></div>`;
+}
+function paintMapList(el){
+  el.innerHTML="";
+  if(UI.mapTab==="kart"){el.append(mapCard());return}
+  const q=UI.mapQ.trim().toLocaleLowerCase("tr");
+  const items=MAP_ITEMS.filter(x=>x.sec===UI.mapTab&&(!q||(x.t+" "+x.d+" "+x.grp+" "+x.w).toLocaleLowerCase("tr").includes(q)));
+  if(!items.length){el.append(h(`<p class="muted">Eşleşen madde yok.</p>`));return}
+  const groups=[...new Set(items.map(x=>x.grp))];
+  groups.forEach((g,gi)=>{
+    const its=items.filter(x=>x.grp===g),st=mapStats(MAP_ITEMS.filter(x=>x.sec===UI.mapTab&&x.grp===g));
+    const dom=UI.mapTab==="alan"?DOMAINS.find(d=>d[0]===g):null;
+    el.append(h(`<details class="week" ${q||groups.length===1?"open":""}><summary><span class="wk">${UI.mapTab==="alan"?pad(DOMAINS.indexOf(dom)+1):pad(gi+1)}</span><b>${esc(g)}</b><span class="pill gp" data-g="${esc(g)}">%${st.pct}</span></summary>
+      ${dom?`<p class="muted" style="font-size:13px;margin:6px 0 0 50px">${esc(dom[1])}</p>`:""}
+      <div class="mitems">${its.map(x=>`<div class="mitem"><div><b>${esc(x.t)}</b><p style="font-size:14px">${esc(x.d)}</p>${x.w?`<p class="muted" style="font-size:12px">${UI.mapTab==="alan"?"Nerede: ":""}${esc(x.w)}</p>`:""}</div>${lvlSelect(x.id)}</div>`).join("")}</div></details>`));
+  });
+}
+function mapCard(){
+  if(!UI.card){
+    const pool=MAP_ITEMS.filter(x=>lvl(x.id)<=1),p2=pool.length?pool:MAP_ITEMS.filter(x=>lvl(x.id)<3);
+    const src=p2.length?p2:MAP_ITEMS;UI.card={id:src[Math.floor(Math.random()*src.length)].id,open:false};
+  }
+  const x=MAP_ITEMS.find(i=>i.id===UI.card.id);
+  const f=h(`<div class="card" style="background:var(--bg)">
+    <span class="tag">${esc(x.grp)}</span>
+    <p style="font-size:20px;font-weight:600">${esc(x.t)}</p>
+    <p class="muted" style="font-size:14px">Önce kendine sor: bu nedir, ne işe yarar, savunmada nasıl karşıma çıkar? Sonra aç.</p>
+    ${UI.card.open?`<div class="feedback">${esc(x.d)}${x.w?`<br><span class="muted" style="font-size:13px">${esc(x.w)}</span>`:""}</div>
+      <p class="tag">ne kadar biliyorsun?</p><div class="row">${LEVELS.map((l,i)=>`<button data-cardlvl="${i}" ${lvl(x.id)===i?'class="primary"':""}>${i} · ${l}</button>`).join("")}</div>`
+      :`<div class="row"><button class="primary" id="cardopen">Açıklamayı göster</button><button class="ghost" id="cardskip">Başka kart</button></div>`}
+  </div>`);
+  f.querySelector("#cardopen")?.addEventListener("click",()=>{UI.card.open=true;paintMapList($("#maplist"))});
+  f.querySelector("#cardskip")?.addEventListener("click",()=>{UI.card=null;paintMapList($("#maplist"))});
+  f.querySelectorAll("[data-cardlvl]").forEach(b=>b.onclick=()=>{setLvl(x.id,b.dataset.cardlvl);UI.card=null;paintMapSum();paintMapList($("#maplist"))});
+  return f;
+}
+document.addEventListener("change",e=>{
+  const s=e.target.closest("select.lvl");if(!s)return;
+  setLvl(s.dataset.id,s.value);paintMapSum();
+  const it=MAP_ITEMS.find(x=>x.id===s.dataset.id),pill=[...document.querySelectorAll(".pill.gp")].find(p=>p.dataset.g===it.grp);
+  if(pill)pill.textContent="%"+mapStats(MAP_ITEMS.filter(x=>x.sec===it.sec&&x.grp===it.grp)).pct;
+});
 
 /* ---------- ayarlar ---------- */
 function vSettings(){

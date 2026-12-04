@@ -35,6 +35,7 @@ The daily length can be switched to 2 or 4 hours in the settings.
   - In the Claude version only: AI-generated questions for today's topic, and the Feynman technique, where you explain a topic in your own words and Claude scores it out of 10
 - **Notes to GitHub in English:** write the day's note in Turkish or English. The Claude version translates it into a structured Markdown note (*What I learned / Key terms / Where I got stuck*). One click opens GitHub's "new file" page with the note pre-filled; you review it and press **Commit changes**.
 - **Progress:** streak, total hours, projected finish date, WPM and accuracy charts, and a 16-week activity heatmap.
+- **Knowledge map (Harita):** 310 items to know, compiled from my cybersecurity reference catalogs: 24 competency domains (fundamentals to GRC, with ★ advanced topics such as protection rings, side-channel attacks, CAN bus/ADS-B and data poisoning), hacker "hat" colors, software tools, hardware devices (each with how to defend against it) and standards/frameworks (NIST CSF 2.0, CIS v8.1, OWASP, MITRE ATT&CK/D3FEND, CVSS v4, FIPS 203–205…). Each item has a 0–5 self-rating (don't know → recognize → can apply → can explain → can design → can research), a flashcard mode that shows your weakest items, and a "concept of the day" on the Today view. Domain items point to the roadmap week where they are covered.
 - **Roadmap:** 4 phases, 40 weeks, 200 lessons:
   1. Foundations: Linux, networking, Python, Windows
   2. Security fundamentals: crypto, OWASP, Active Directory, malware, frameworks, Security+
