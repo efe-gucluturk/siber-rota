@@ -11,20 +11,24 @@
 <style>
 /* Layout: tek sütun "operasyon defteri" — üstte sabit sekme şeridi, kartlar log kaydı gibi etiketli */
 :root{
-  --bg:#edf1f3; --surface:#ffffff; --ink:#14212b; --muted:#5a6a77; --line:#d3dce2;
-  --accent:#0e7490; --accent-ink:#ffffff; --soft:#dceef3;
-  --ok:#15803d; --bad:#b91c1c; --warn:#b45309;
+  --bg:#f5f3ff; --surface:#ffffff; --ink:#1f1a3d; --muted:#645f88; --line:#e3ddf7;
+  --accent:#6d4aff; --accent-ink:#ffffff; --soft:#efeaff;
+  --accent2:#ec4899; --accent3:#10b9a0; --gold:#f59e0b;
+  --grad:linear-gradient(120deg,var(--accent),var(--accent2));
+  --ok:#16a34a; --bad:#e11d48; --warn:#d97706;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0c1318; --surface:#141e25; --ink:#e2eaef; --muted:#8c9eab; --line:#24333c;
-  --accent:#3fb4d0; --accent-ink:#04212a; --soft:#132f38;
-  --ok:#4ade80; --bad:#f87171; --warn:#fbbf24; color-scheme:dark}}
+  --bg:#13102a; --surface:#1d1838; --ink:#efecff; --muted:#a6a1cc; --line:#312b5a;
+  --accent:#a78bfa; --accent-ink:#170f36; --soft:#2a2352;
+  --accent2:#f472b6; --accent3:#2dd4bf; --gold:#fbbf24;
+  --ok:#4ade80; --bad:#fb7185; --warn:#fbbf24; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0c1318; --surface:#141e25; --ink:#e2eaef; --muted:#8c9eab; --line:#24333c;
-  --accent:#3fb4d0; --accent-ink:#04212a; --soft:#132f38;
-  --ok:#4ade80; --bad:#f87171; --warn:#fbbf24; color-scheme:dark}
+  --bg:#13102a; --surface:#1d1838; --ink:#efecff; --muted:#a6a1cc; --line:#312b5a;
+  --accent:#a78bfa; --accent-ink:#170f36; --soft:#2a2352;
+  --accent2:#f472b6; --accent3:#2dd4bf; --gold:#fbbf24;
+  --ok:#4ade80; --bad:#fb7185; --warn:#fbbf24; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
@@ -33,13 +37,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px 6px}
 .brand h1{font-family:var(--f-mono);font-size:17px;font-weight:600;margin:0;letter-spacing:.02em}
-.brand h1 span{color:var(--accent)}
+.brand h1 span{color:var(--accent2)}
+.brand h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rankpill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--grad);color:#fff;white-space:nowrap;text-decoration:none}
 .sync{font-family:var(--f-mono);font-size:11px;color:var(--muted);border:1px solid var(--line);padding:2px 8px;border-radius:999px;white-space:nowrap}
 .sync.cloud{color:var(--ok);border-color:currentColor}
 nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs a{flex:0 0 auto;text-decoration:none;color:var(--muted);font-weight:500;font-size:14px;padding:6px 12px;border-radius:8px}
-nav.tabs a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+nav.tabs a[aria-current="page"]{background:var(--grad);color:#fff;box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 35%,transparent)}
 nav.tabs a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 main{display:flex;flex-direction:column;gap:16px;padding-top:16px}
@@ -49,12 +55,12 @@ p{margin:0}
 .muted{color:var(--muted)}
 .mono{font-family:var(--f-mono)}
 .tag{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px color-mix(in srgb,var(--accent) 8%,transparent);padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .between{justify-content:space-between}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stat{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--c,var(--accent));border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
 .stat b{font-family:var(--f-mono);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
 .stat small{color:var(--muted);font-size:12px}
 .pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
@@ -63,7 +69,8 @@ p{margin:0}
 .pill.warn{color:var(--warn);border-color:currentColor}
 .pill.acc{color:var(--accent);border-color:currentColor}
 button,.btn{font:inherit;font-weight:500;font-size:14px;cursor:pointer;border-radius:8px;padding:8px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.primary{background:var(--grad);color:#fff;border-color:transparent}
+button.primary:hover{filter:brightness(1.08)}
 button.ghost{background:transparent}
 button:disabled{opacity:.5;cursor:default}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
@@ -73,7 +80,7 @@ label{font-size:14px}
 /* day blocks */
 .block{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start}
 .block .chk{grid-row:span 2;width:28px;height:28px;border-radius:8px;border:2px solid var(--line);background:transparent;padding:0;display:grid;place-items:center;font-family:var(--f-mono);font-weight:700;color:var(--accent-ink)}
-.block .chk[aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
+.block .chk[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent3),var(--ok));border-color:transparent;color:#fff}
 .block .head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
 .block .body{display:flex;flex-direction:column;gap:8px;min-width:0}
 .block.done h3{text-decoration:line-through;text-decoration-color:var(--muted)}
@@ -81,7 +88,25 @@ label{font-size:14px}
 ul.clean{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:2px}
 .codeline{font-family:var(--f-mono);font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:pre}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent3),var(--accent),var(--accent2));border-radius:99px}
+/* rütbe ve rozetler */
+.rank{background:linear-gradient(120deg,#5b3df5,#a43ee0 55%,#db2777);color:#fff;border:0}
+.rankpill{background:linear-gradient(120deg,#5b3df5,#db2777)}
+.rank .tag{color:rgba(255,255,255,.85)}
+.rank .bar{background:rgba(255,255,255,.3)}
+.rank .bar i{background:#fff}
+.rank small,.rank p{color:rgba(255,255,255,.9)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.badge{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.badge .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--line);filter:grayscale(1);opacity:.55}
+.badge b{font-size:13px;line-height:1.25}
+.badge small{font-size:11.5px;color:var(--muted);line-height:1.3}
+.badge .bar{width:100%;height:5px;margin-top:4px}
+.badge.on{background:var(--surface);border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
+.badge.on .ic{filter:none;opacity:1;background:radial-gradient(circle at 30% 30%,#fff8,transparent 60%),var(--c);box-shadow:0 4px 14px color-mix(in srgb,var(--c) 45%,transparent)}
+.pop{position:fixed;left:50%;top:20%;transform:translateX(-50%);z-index:30;background:var(--surface);border:2px solid var(--gold);border-radius:20px;padding:18px 24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+.pop .ic{font-size:44px}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}}}
 
 /* typing */
 .tbox{position:relative;font-family:var(--f-mono);font-size:19px;line-height:1.75;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:text;word-break:break-word}
@@ -752,6 +777,102 @@ function srsMark(kind,id,correct){
   putDoc("srs",s);
 }
 
+/* ======================= RÜTBE VE ROZETLER =======================
+   Hepsi mevcut verilerden hesaplanır; kazanılma tarihi "badges" belgesinde tutulur. */
+const RANKS=[[0,"Yeşil Şapka · Çaylak","🌱"],[300,"Terminal Kâşifi","💻"],[800,"Paket Avcısı","📡"],[1600,"Log Dedektifi","🔎"],[2800,"SOC Analisti L1","🛡️"],[4500,"Tehdit Avcısı","🎯"],[6500,"Olay Müdahalecisi","🚒"],[9000,"Mor Takım Uzmanı","🟣"],[12000,"Beyaz Şapka Ustası","🎩"],[16000,"Siber Bilge","🧙"]];
+function bestStreak(){
+  const ok=s=>{const doc=getDoc(dayKey(s),null);return doc&&Object.values(doc.b||{}).filter(Boolean).length>=2};
+  const ds=allDays().map(d=>d.date).filter(s=>ok(s)&&dow(parseYmd(s))!==6).sort();if(!ds.length)return 0;
+  let best=0,n=0,prev=null;
+  for(const s of ds){const d=parseYmd(s);
+    if(prev){let gap=addDays(prev,1);if(dow(gap)===6)gap=addDays(gap,1);n=ymd(gap)===s?n+1:1}else n=1;
+    best=Math.max(best,n);prev=d}
+  return Math.max(best,streak());
+}
+function progressCtx(){
+  const days=allDays(),done=doneLessons(),ql=quizLog(),tr=typingResults(),s=srs(),m=mapDoc().l;
+  const mins=days.reduce((a,d)=>a+Object.entries(d.b||{}).filter(([k,v])=>v).reduce((x,[k])=>x+((d.min||{})[k]||0),0),0);
+  const L=id=>m[id]||0,items=MAP_ITEMS;
+  return {
+    lessons:done.size,streak:bestStreak(),hours:mins/60,
+    quizzes:ql.length,perfect:ql.filter(r=>r[3]>=5&&r[2]===r[3]).length,correct:ql.reduce((a,r)=>a+r[2],0),
+    tests:tr.length,wpm:tr.reduce((a,r)=>Math.max(a,r[1]),0),wpm95:tr.filter(r=>r[2]>=95).reduce((a,r)=>Math.max(a,r[1]),0),
+    vocab:VOCAB.filter(v=>s.v[v.w]&&s.v[v.w][0]>=4).length,gh:days.filter(d=>d.b&&d.b.github).length,
+    known:items.filter(x=>L(x.id)>=1).length,explain:items.filter(x=>L(x.id)>=3).length,lvlSum:items.reduce((a,x)=>a+L(x.id),0),
+    hats:HATS.every((_,i)=>L("s"+i)>=1)?1:0,hw:items.filter(x=>x.sec==="donanim"&&L(x.id)>=1).length,
+    domainsDone:DOMAINS.filter((d,di)=>d[2].every((_,ii)=>L("d"+di+"-"+ii)>=2)).length,
+    phase:PHASES.map(p=>{let n=0;for(let i=(p.from-1)*5;i<p.to*5;i++)if(done.has(i))n++;return [n,(p.to-p.from+1)*5]})
+  };
+}
+function xpOf(c){return Math.round(c.lessons*20+c.hours*10+c.correct*2+c.lvlSum*3+c.tests*2+c.vocab*3+c.gh*5)}
+function rankOf(xp){let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1][0])i++;return {i,cur:RANKS[i],next:RANKS[i+1]||null}}
+// [id, simge, ad, açıklama, renk, ölçüt(ctx) → [şu an, hedef]]
+const BADGES=[
+ ["l1","🚀","İlk adım","İlk siber dersini bitir","#6d4aff",c=>[c.lessons,1]],
+ ["l5","📅","Haftayı devirdin","5 ders tamamla","#6d4aff",c=>[c.lessons,5]],
+ ["l50","📚","Elli ders","50 ders tamamla","#6d4aff",c=>[c.lessons,50]],
+ ["l150","🏔️","Yarı yol","150 ders tamamla","#6d4aff",c=>[c.lessons,150]],
+ ["l300","🏆","Rota tamam","300 dersin hepsini bitir","#f59e0b",c=>[c.lessons,300]],
+ ...PHASES.map((p,i)=>["f"+(i+1),["🧱","🔐","🛡️","🔬","🗡️","☁️","💼"][i],p.n.replace(/^Faz \d+ · /,"")+" bitti","Faz "+(i+1)+"'in tüm derslerini tamamla","#10b9a0",c=>c.phase[i]]),
+ ["s3","🔥","Kıvılcım","3 gün üst üste çalış","#f97316",c=>[c.streak,3]],
+ ["s7","🔥","Bir haftalık ateş","7 günlük seri","#f97316",c=>[c.streak,7]],
+ ["s30","☄️","Durdurulamaz","30 günlük seri","#ef4444",c=>[c.streak,30]],
+ ["s100","🌋","Efsane seri","100 günlük seri","#ef4444",c=>[c.streak,100]],
+ ["h10","⏱️","On saat","10 saat çalış","#0ea5e9",c=>[Math.floor(c.hours),10]],
+ ["h100","⌛","Yüz saat","100 saat çalış","#0ea5e9",c=>[Math.floor(c.hours),100]],
+ ["h500","🕰️","Beş yüz saat","500 saat çalış","#0ea5e9",c=>[Math.floor(c.hours),500]],
+ ["q1","✅","İlk test","İlk testini çöz","#ec4899",c=>[c.quizzes,1]],
+ ["qp","💯","Kusursuz","5+ soruluk bir testi hatasız bitir","#ec4899",c=>[c.perfect,1]],
+ ["q25","🧠","Test makinesi","25 test çöz","#ec4899",c=>[c.quizzes,25]],
+ ["k40","⌨️","Parmaklar ısındı","40 WPM'e ulaş","#8b5cf6",c=>[c.wpm,40]],
+ ["k60","⚡","Hızlı parmaklar","60 WPM'e ulaş","#8b5cf6",c=>[c.wpm,60]],
+ ["k80","🏎️","Hedef: 80 WPM","%95+ doğrulukla 80 WPM","#f59e0b",c=>[c.wpm95,80]],
+ ["v25","🗣️","Kelime avcısı","25 kelimeyi kalıcı öğren","#14b8a6",c=>[c.vocab,25]],
+ ["v120","🌍","İş İngilizcesi","Tüm kelimeleri kalıcı öğren","#14b8a6",c=>[c.vocab,VOCAB.length]],
+ ["g10","🐙","Commit alışkanlığı","10 gün GitHub'a not gönder","#64748b",c=>[c.gh,10]],
+ ["g50","🌳","Yeşil duvar","50 gün GitHub'a not gönder","#22c55e",c=>[c.gh,50]],
+ ["m10","🗺️","Harita okuru","Haritada 10 maddeyi tanı","#6366f1",c=>[c.known,10]],
+ ["m100","🧭","Kâşif","Haritada 100 maddeyi tanı","#6366f1",c=>[c.known,100]],
+ ["mall","🌐","Her şeyi tanıyorum","310 maddenin hepsini tanı","#f59e0b",c=>[c.known,MAP_ITEMS.length]],
+ ["mx50","🎓","Anlatabiliyorum","50 maddeyi \"açıklayabiliyorum\" seviyesine çıkar","#a855f7",c=>[c.explain,50]],
+ ["hat","🎩","Şapka koleksiyoncusu","Tüm şapka renklerini tanı","#10b9a0",c=>[c.hats,1]],
+ ["hw","🔌","Donanım meraklısı","20 donanımı tanı","#64748b",c=>[c.hw,20]],
+ ["dom","🏅","Alan uzmanı","Bir yetkinlik alanının tüm maddelerini uygula","#f59e0b",c=>[c.domainsDone,1]]
+];
+const badgeDoc=()=>getDoc("badges",null)||{e:{}};
+function badgeState(){const c=progressCtx();return BADGES.map(b=>{const [cur,goal]=b[5](c);return {id:b[0],ic:b[1],n:b[2],d:b[3],c:b[4],cur:Math.min(cur,goal),goal,on:cur>=goal}})}
+// yeni kazanılan rozetleri kaydet ve kutla
+function checkBadges(){
+  if(!profile())return;
+  const bd=badgeDoc(),st=badgeState(),fresh=st.filter(b=>b.on&&!bd.e[b.id]);
+  if(!fresh.length)return;
+  const first=!getDoc("badges",null);
+  const e={...bd.e};fresh.forEach(b=>e[b.id]=today());putDoc("badges",{e});
+  if(first&&fresh.length>3){celebrate("🎉",fresh.length+" rozetin hazır","İlerleme sekmesinde hepsini gör");return}
+  fresh.forEach((b,i)=>setTimeout(()=>celebrate(b.ic,"Yeni rozet: "+b.n,b.d),i*2600));
+}
+function celebrate(ic,title,sub){
+  document.querySelector(".pop")?.remove();
+  const p=document.createElement("div");p.className="pop";p.setAttribute("role","status");
+  const i=document.createElement("div");i.className="ic";i.textContent=ic;
+  const t=document.createElement("b");t.textContent=title;t.style.display="block";t.style.fontSize="17px";
+  const s=document.createElement("small");s.className="muted";s.textContent=sub;
+  p.append(i,t,s);document.body.append(p);
+  p.onclick=()=>p.remove();setTimeout(()=>p.remove(),2400);
+}
+function rankCard(){
+  const c=progressCtx(),xp=xpOf(c),r=rankOf(xp),span=r.next?r.next[0]-r.cur[0]:1,pct=r.next?Math.round((xp-r.cur[0])/span*100):100;
+  return `<section class="card rank"><div class="row between"><span class="tag">rütbe ${r.i+1}/${RANKS.length}</span><span class="mono" style="font-size:13px">${xp} XP</span></div>
+    <div class="row" style="gap:12px"><span style="font-size:40px;line-height:1">${r.cur[2]}</span><div style="flex:1;min-width:0"><h2 style="color:#fff">${esc(r.cur[1])}</h2><small>${r.next?`Sonraki: ${r.next[2]} ${esc(r.next[1])} · ${r.next[0]-xp} XP kaldı`:"En üst rütbedesin!"}</small></div></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <p style="font-size:12.5px">XP: ders 20 · çalışılan saat 10 · doğru cevap 2 · harita seviyesi 3 · klavye testi 2 · kalıcı kelime 3 · GitHub günü 5</p></section>`;
+}
+function badgesCard(){
+  const st=badgeState(),n=st.filter(b=>b.on).length,bd=badgeDoc().e;
+  return `<section class="card"><div class="row between"><span class="tag">rozetler</span><span class="pill acc">${n}/${st.length} kazanıldı</span></div>
+    <div class="badges">${st.sort((a,b)=>(b.on-a.on)||(b.cur/b.goal-a.cur/a.goal)).map(b=>`<div class="badge ${b.on?"on":""}" style="--c:${b.c}"><div class="ic" aria-hidden="true">${b.ic}</div><b>${esc(b.n)}</b><small>${esc(b.d)}</small>${b.on?`<small class="mono">${bd[b.id]?fmtDate(bd[b.id]):"kazanıldı"}</small>`:`<div class="bar"><i style="width:${Math.round(b.cur/b.goal*100)}%"></i></div><small class="mono">${b.cur}/${b.goal}</small>`}</div>`).join("")}</div></section>`;
+}
+
 /* ======================= GÖRÜNÜMLER ======================= */
 const UI={view:"bugun",busy:false,quiz:null,testTab:"siber"};
 const VIEWS={bugun:vToday,yazma:vTyping,test:vTest,ilerleme:vProgress,plan:vPlan,harita:vMap,ayarlar:vSettings};
@@ -761,6 +882,7 @@ function render(){
   const v=$("#view");v.innerHTML="";
   if(!profile()&&UI.view!=="plan"&&UI.view!=="harita"){v.append(vSetup());return}
   v.append(VIEWS[UI.view]());
+  checkBadges();
 }
 const h=(html)=>{const t=document.createElement("template");t.innerHTML=html.trim();return t.content};
 function frag(...parts){const f=document.createDocumentFragment();parts.forEach(p=>f.append(p));return f}
@@ -809,7 +931,7 @@ function vToday(){
   };
   const f=h(`
   <section class="card">
-    <div class="row between"><span class="tag">${DAYN[wd]} · ${fmtDate(t)}</span>${paceTxt}</div>
+    <div class="row between"><span class="tag">${DAYN[wd]} · ${fmtDate(t)}</span><span class="row" style="gap:6px">${paceTxt}${(()=>{const c=progressCtx(),xp=xpOf(c),r=rankOf(xp),n=badgeState().filter(b=>b.on).length;return `<a class="rankpill" href="#ilerleme" title="Rütbe ve rozetler">${r.cur[2]} ${esc(r.cur[1])} · ${xp} XP · 🏅 ${n}</a>`})()}</span></div>
     <h2>${wd===6?"Pazar: dinlen ve toparlan":wd===5?"Cumartesi: hafif gün ve tekrar":"Bugün "+Math.round(totMin/60*10)/10+" saat: "+esc(L.topic)}</h2>
     <div class="row between"><span class="mono" style="font-size:13px">${doneMin} / ${totMin} dk</span><span class="muted" style="font-size:13px">${esc(L.phase.n)}</span></div>
     <div class="bar"><i style="width:${totMin?Math.round(doneMin/totMin*100):0}%"></i></div>
@@ -1121,13 +1243,15 @@ function vProgress(){
   const s=srs(),learned=VOCAB.filter(v=>s.v[v.w]&&s.v[v.w][0]>=4).length;
   const ghDays=days.filter(d=>d.b&&d.b.github).length;
   const f=h(`
+  ${rankCard()}
+  ${badgesCard()}
   <section class="stats">
-    <div class="stat"><small>seri</small><b>${streak()}</b><small>gün (Pazar sayılmaz)</small></div>
-    <div class="stat"><small>toplam çalışma</small><b>${Math.round(mins/6)/10}</b><small>saat</small></div>
+    <div class="stat" style="--c:#f97316"><small>seri</small><b>${streak()}</b><small>gün (Pazar sayılmaz)</small></div>
+    <div class="stat" style="--c:#0ea5e9"><small>toplam çalışma</small><b>${Math.round(mins/6)/10}</b><small>saat</small></div>
     <div class="stat"><small>siber dersler</small><b>${pc?pc.done:0}<span class="muted" style="font-size:14px">/${WEEKS.length*5}</span></b><small>tahmini bitiş: ${pc?fmtDate(pc.finish):"–"}</small></div>
-    <div class="stat"><small>son 10 siber test</small><b>${cyPct!=null?"%"+cyPct:"–"}</b><small>ortalama başarı</small></div>
-    <div class="stat"><small>kalıcı kelime</small><b>${learned}<span class="muted" style="font-size:14px">/${VOCAB.length}</span></b><small>kutu 4 ve üstü</small></div>
-    <div class="stat"><small>GitHub günleri</small><b>${ghDays}</b><small>commit işaretlenen gün</small></div>
+    <div class="stat" style="--c:#ec4899"><small>son 10 siber test</small><b>${cyPct!=null?"%"+cyPct:"–"}</b><small>ortalama başarı</small></div>
+    <div class="stat" style="--c:#14b8a6"><small>kalıcı kelime</small><b>${learned}<span class="muted" style="font-size:14px">/${VOCAB.length}</span></b><small>kutu 4 ve üstü</small></div>
+    <div class="stat" style="--c:#22c55e"><small>GitHub günleri</small><b>${ghDays}</b><small>commit işaretlenen gün</small></div>
   </section>
   <section class="card"><div class="row between"><span class="tag">son 16 hafta</span><span class="muted" style="font-size:12px">koyu = günün daha çok bloğu bitti</span></div><div class="heat" id="heat"></div></section>
   <section class="card"><div class="row between"><span class="tag">wpm · son 30 test</span><span class="pill warn">hedef 80</span></div><div id="c1"></div></section>
@@ -1205,7 +1329,7 @@ function vPlan(){
 /* ---------- bilgi haritası ---------- */
 const mapDoc=()=>getDoc("map",null)||{l:{}};
 const lvl=id=>mapDoc().l[id]||0;
-function setLvl(id,v){const m=mapDoc();m.l={...m.l,[id]:Math.max(0,Math.min(5,+v||0))};putDoc("map",m)}
+function setLvl(id,v){const m=mapDoc();m.l={...m.l,[id]:Math.max(0,Math.min(5,+v||0))};putDoc("map",m);checkBadges()}
 function mapStats(items){const n=items.length,sum=items.reduce((s,x)=>s+lvl(x.id),0),known=items.filter(x=>lvl(x.id)>=1).length,used=items.filter(x=>lvl(x.id)>=2).length;return {n,known,used,pct:n?Math.round(sum/(n*5)*100):0}}
 function lvlSelect(id){return `<select class="lvl" data-id="${id}" aria-label="seviye">${LEVELS.map((l,i)=>`<option value="${i}" ${lvl(id)===i?"selected":""}>${i} · ${l}</option>`).join("")}</select>`}
 // Bugün ekranındaki kart: önce geçmiş derslerde işlenip seviyesi düşük kalan bir madde (aralıklı tekrar),
