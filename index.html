@@ -125,6 +125,8 @@ details.week summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;l
 details.week summary::-webkit-details-marker{display:none}
 details.week.now summary b{color:var(--accent)}
 .wk{font-family:var(--f-mono);font-size:12px;color:var(--muted);min-width:40px;font-variant-numeric:tabular-nums}
+details.dayitems summary{cursor:pointer}
+details.dayitems .mitem select{font-size:14px;padding:4px 6px;max-width:190px}
 .mitems{display:flex;flex-direction:column;margin:6px 0 0 50px}
 .mitem{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:start;padding:10px 0;border-top:1px dashed var(--line)}
 .mitem select{font-size:14px;padding:4px 6px;max-width:190px}
@@ -148,53 +150,77 @@ details.week.now summary b{color:var(--accent)}
 <script>
 /* ======================= VERİ ======================= */
 const PHASES=[
- {n:"Faz 1 · Temeller",from:1,to:8,res:"TryHackMe Pre Security yolu, OverTheWire Bandit, Automate the Boring Stuff (Python)"},
- {n:"Faz 2 · Güvenlik Temelleri",from:9,to:18,res:"TryHackMe Cyber Security 101, PortSwigger Web Security Academy, Professor Messer Security+ (SY0-701)"},
- {n:"Faz 3 · SOC / Blue Team",from:19,to:30,res:"TryHackMe SOC Level 1, LetsDefend, CyberDefenders, Splunk Boss of the SOC"},
- {n:"Faz 4 · Proje ve İş",from:31,to:40,res:"Blue Team Labs Online, kendi homelab'in, LinkedIn, mülakat pratiği"}
+ {n:"Faz 1 · Temeller",from:1,to:10,res:"TryHackMe Pre Security, OverTheWire Bandit, Automate the Boring Stuff (Python), CyberChef"},
+ {n:"Faz 2 · Güvenlik çekirdeği",from:11,to:20,res:"TryHackMe Cyber Security 101, PortSwigger Web Security Academy, CryptoHack, Professor Messer Security+ (SY0-701)"},
+ {n:"Faz 3 · Mavi takım ve SOC",from:21,to:32,res:"TryHackMe SOC Level 1, LetsDefend, CyberDefenders, Splunk BOTS, Wazuh"},
+ {n:"Faz 4 · DFIR, zararlı yazılım, tersine mühendislik",from:33,to:40,res:"TryHackMe SOC Level 2 / DFIR odaları, picoCTF (RE), crackmes.one, Practical Malware Analysis kitabı"},
+ {n:"Faz 5 · Saldırgan bakış ve kırmızı takım",from:41,to:47,res:"TryHackMe Jr Penetration Tester ve Red Teaming, HackTheBox Starting Point, picoCTF"},
+ {n:"Faz 6 · Bulut, DevSecOps ve özel alanlar",from:48,to:55,res:"flaws.cloud, TryHackMe Cloud/DevSecOps odaları, OWASP MASTG, ICS/RF eğitim kaynakları"},
+ {n:"Faz 7 · Kanıt ve kariyer",from:56,to:60,res:"Kendi homelab'in, Blue Team Labs Online, sertifika deneme sınavları, LinkedIn, mülakat pratiği"}
 ];
-// [hafta başlığı, [Pzt..Cum konuları], haftanın GitHub çıktısı]
+// [hafta başlığı, ["Pzt konu|harita-id harita-id", … Cum], haftanın GitHub çıktısı]
+// harita-id'ler Harita sekmesindeki maddelerdir: dX-Y alan, sX şapka, tX-Y araç, hX-Y donanım, kX standart
 const WEEKS=[
-["Bilgisayar ve işletim sistemi",["Donanım: CPU, RAM, disk ve süreçler","İşletim sistemi nedir: çekirdek ve kullanıcı alanı","Dosya sistemleri ve izinler (NTFS, ext4)","Lab: VirtualBox'a Ubuntu kur","TryHackMe Pre Security'ye başla"],"cyber-journey reposunu aç, İngilizce README yaz"],
-["Linux komut satırı 1",["Gezinme: ls, cd, pwd, mkdir","Dosya okuma: cat, less, head, tail, grep","Kullanıcılar, gruplar, chmod / chown","apt ve systemctl ile paket ve servisler","Lab: OverTheWire Bandit 0–5"],"linux-cheatsheet.md dosyası"],
-["Linux komut satırı 2",["Pipe ve yönlendirme ( | > >> )","find, awk ve sed temelleri","Süreçler: ps, top, kill","Loglar: /var/log ve journalctl","Lab: Bandit 6–12"],"Bandit çözüm notları (şifre yazmadan)"],
-["Ağ temelleri 1",["OSI ve TCP/IP modeli","IP adresi, subnet, CIDR","TCP vs UDP, 3'lü el sıkışma","Portlar ve yaygın servisler (22, 53, 80, 443, 3389)","Lab: TryHackMe ağ odaları"],"networking-notes.md + subnet örnekleri"],
-["Ağ temelleri 2",["DNS nasıl çalışır","HTTP/HTTPS, istek-yanıt, durum kodları","DHCP, ARP ve NAT","Wireshark ile paket yakalama","Lab: DNS ve HTTP trafiğini Wireshark'ta incele"],"Wireshark ekran görüntülü analiz notu"],
-["Python 1",["Değişkenler, tipler, koşullar","Döngüler ve fonksiyonlar","Listeler ve sözlükler","Dosya okuma / yazma","Mini proje: log dosyasındaki IP'leri sayan script"],"ip-counter.py + README"],
-["Python 2 ve Bash",["Modüller: os, sys, re","requests ile HTTP istekleri","Bash script: değişken, döngü, if","Regex ile log ayıklama","Proje: socket ile basit port tarayıcı"],"port-scanner.py (sadece kendi lab'ında kullan)"],
-["Windows temelleri",["Windows dosya sistemi ve Registry","Kullanıcılar, UAC, yerel güvenlik","PowerShell temelleri","Event Viewer: 4624, 4625 olayları","Faz 1 tekrar ve mini sınav"],"windows-notes.md + PowerShell örnekleri"],
-["Güvenlik kavramları",["CIA üçlüsü","Tehdit, zafiyet, risk","Saldırı türleri: malware, phishing, DoS","Kimlik doğrulama, yetkilendirme, MFA","Cyber Kill Chain"],"security-fundamentals.md"],
-["Kriptografi",["Simetrik ve asimetrik şifreleme","Hash fonksiyonları (MD5, SHA-256)","Dijital imza, sertifika, PKI","TLS el sıkışması","Lab: John / hashcat ile hash kırma (TryHackMe)"],"Python ile dosya hash'i hesaplayan script"],
-["Ağ güvenliği",["Firewall, IDS / IPS","VPN, proxy, DMZ","Nmap temelleri","Nmap tarama türleri: -sS, -sV, -O","Lab: TryHackMe Nmap odası"],"nmap-cheatsheet.md"],
-["Web güvenliği ve OWASP 1",["Web mimarisi, cookie, session","OWASP Top 10 genel bakış","SQL Injection","XSS (reflected, stored)","Lab: PortSwigger SQLi lab'ları"],"Lab writeup: SQLi"],
-["OWASP 2",["Broken Access Control / IDOR","Kimlik doğrulama hataları","Command injection","SSRF ve dosya yükleme açıkları","Burp Suite temelleri"],"Lab writeup: IDOR"],
-["Kimlik ve Active Directory",["AD nedir: domain, DC, OU","Kerberos ve NTLM temelleri","Grup politikaları (GPO)","Yaygın AD saldırıları (kavramsal)","Lab: TryHackMe Active Directory Basics"],"active-directory-notes.md"],
-["Malware temelleri",["Malware türleri: virüs, worm, trojan, ransomware","Statik analiz: hash, strings, VirusTotal","Dinamik analiz ve sandbox kavramı","IOC nedir","Lab: şüpheli dosya analiz raporu"],"Malware analiz raporu şablonu"],
-["Güvenlik çerçeveleri",["MITRE ATT&CK","NIST CSF","ISO 27001 temelleri","Politika ve risk yönetimi","Lab: ATT&CK Navigator ile teknik eşleme"],"ATT&CK eşleme notu"],
-["Security+ hazırlık 1",["Tehdit aktörleri ve saldırı vektörleri","Güvenli mimari kavramları","Kimlik ve erişim yönetimi","Professor Messer videoları + not","Deneme soruları"],"Security+ özet notları"],
-["Security+ hazırlık 2",["Güvenlik operasyonları","Olay müdahale süreci (NIST 800-61)","Yönetişim ve uyum","Deneme sınavı","Faz 2 sınavı"],"Faz 2 özeti (İngilizce)"],
-["SOC'a giriş",["SOC nedir, L1/L2/L3 rolleri","Alert triage: true / false positive","Ticket ve eskalasyon","TryHackMe SOC Level 1'e başla","Bir SOC analistinin günü"],"soc-playbook.md taslağı"],
-["Log analizi",["Log türleri: sistem, uygulama, ağ, güvenlik","Windows Event ID'leri: 4624, 4625, 4688, 4720","Linux auth.log ve syslog","Sysmon kurulumu ve olayları","Lab: brute-force izini loglarda bul"],"Brute-force tespit writeup'ı"],
-["SIEM 1: Splunk",["SIEM kavramı","Splunk kurulumu (ücretsiz sürüm)","SPL: search, stats, table","Dashboard ve alert","Lab: Splunk BOTS soruları"],"SPL sorgu koleksiyonu"],
-["SIEM 2: Elastic ve Sigma",["ELK Stack mimarisi","KQL sorguları","Tespit kuralları","Sigma kuralları","Lab: kendi Sigma kuralını yaz"],"sigma-rules/ klasörü"],
-["Ağ trafiği analizi",["Wireshark ileri filtreler","Zeek / Suricata kavramı","Beaconing ve DNS tunneling","PCAP analizi","Lab: CyberDefenders PCAP görevi"],"PCAP analiz writeup'ı"],
-["Phishing analizi",["E-posta başlıkları: SPF, DKIM, DMARC","Şüpheli link ve ek analizi","Sandbox kullanımı (kavram)","Phishing raporu yazma","Lab: LetsDefend phishing alert'i"],"Phishing analiz raporu"],
-["Endpoint güvenliği",["EDR nedir","Process ağaçları ve şüpheli parent-child","Persistence: Run anahtarları, scheduled task","LOLBins: powershell, certutil","Lab: Sysmon ile persistence tespiti"],"Endpoint tespit notları"],
-["Threat intelligence",["CTI türleri","IOC vs TTP, Pyramid of Pain","OSINT araçları","MISP / OpenCTI kavramı","Lab: bir tehdit aktörü raporunu özetle"],"Tehdit aktörü özeti (İngilizce)"],
-["Olay müdahalesi",["IR yaşam döngüsü","Kanıt toplama ve chain of custody","Containment stratejileri","Olay raporu yazma","Lab: tam olay senaryosu raporu"],"Incident report örneği"],
-["Adli bilişim temelleri",["Disk ve bellek adli bilişimi","Volatility temelleri","Zaman çizelgesi (timeline) analizi","Autopsy / FTK Imager","Lab: TryHackMe forensics odası"],"Forensics writeup'ı"],
-["Bulut güvenliği",["Paylaşımlı sorumluluk modeli","AWS / Azure IAM temelleri","Bulut logları (CloudTrail)","Yaygın yanlış yapılandırmalar","Lab: bulut güvenlik kontrol listesi"],"cloud-security-checklist.md"],
-["Zafiyet yönetimi",["CVE ve CVSS","Zafiyet tarayıcıları (Nessus, OpenVAS)","Yama yönetimi","Önceliklendirme","Faz 3 sınavı"],"Faz 3 özeti"],
-["Homelab 1",["Lab mimarisini tasarla","Sanal ağ kurulumu","Windows DC kurulumu","Wazuh veya Splunk forwarder","Mimariyi diyagramla"],"homelab/ README + diyagram"],
+["Bilgisayar, sayılar ve lab",["Donanım: CPU, register, önbellek, RAM, disk, süreç|d0-1","Sayı sistemleri: ikilik, hex, ASCII/UTF-8, Base64, endianness (CyberChef ile dene)|d0-0 t5-6","İşletim sistemi: çekirdek ve kullanıcı alanı, koruma halkaları (Ring 3 → 0 → −1 → −2)|d1-7","Lab: VirtualBox kur, ağ modları (NAT, host-only), snapshot; Kali ve Ubuntu VM|d0-5 t0-0 t0-1","Şapka renkleri: kim neden hackler, sen neredesin? + TryHackMe Pre Security'ye başla|s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 d23-0"],"cyber-journey reposunu aç, İngilizce README yaz"],
+["Linux komut satırı 1",["Gezinme: ls, cd, pwd, mkdir, dosya hiyerarşisi|d1-2","Dosya okuma ve arama: cat, less, head, tail, grep|d1-2","Kullanıcılar, gruplar, chmod / chown, SUID, sudo|d1-2","apt, systemctl, cron ile paket, servis ve zamanlanmış görev|d1-2","Lab: OverTheWire Bandit 0–5|d21-4"],"linux-cheatsheet.md dosyası"],
+["Linux komut satırı 2 ve Bash",["Pipe ve yönlendirme (pipe, >, >>)|d3-1","find, awk ve sed temelleri|d3-1","Süreçler: ps, top, kill, /proc|d1-2","Loglar: /var/log ve journalctl|d8-1","Lab: Bandit 6–12 + ilk Bash script'in|d3-1 d23-1"],"Bandit çözüm notları (şifre yazmadan)"],
+["Ağ temelleri 1",["OSI ve TCP/IP modeli, kapsülleme|d2-0","IP adresi, subnet, CIDR|d2-0","TCP vs UDP, 3'lü el sıkışma|d2-0","Portlar ve yaygın servisler (22, 53, 80, 443, 3389)|d2-0","Lab: TryHackMe ağ odaları|d2-0"],"networking-notes.md + subnet örnekleri"],
+["Ağ temelleri 2",["Anahtarlama: VLAN, ARP, MAC tablosu, yönlendirme|d2-1","DNS nasıl çalışır: çözümleme zinciri, kayıt tipleri|d2-2","HTTP/HTTPS: istek-yanıt, başlıklar, durum kodları|d2-3","DHCP, NAT + internetin omurgası: BGP, OSPF, IPv6|d2-8","Lab: Wireshark ve tcpdump ile DNS/HTTP trafiği yakala|d2-6 t1-1 t1-2"],"Wireshark ekran görüntülü analiz notu"],
+["Python 1",["Değişkenler, tipler, koşullar|d3-0","Döngüler ve fonksiyonlar|d3-0","Listeler, sözlükler, hash tablosu ve Big-O|d0-2","Dosya okuma / yazma|d3-0","Mini proje: log dosyasındaki IP'leri sayan script|d3-0"],"ip-counter.py + README"],
+["Python 2 ve otomasyon",["Modüller: os, sys, re; regex ile log ayıklama|d3-0","requests, REST API ve JSON|d3-7","Git ve GitHub akışı: branch, commit, pull request|d3-7","Netcat ile ağ denemeleri|t1-6","Proje: socket ile basit port tarayıcı (sadece kendi lab'ında)|d3-0"],"port-scanner.py"],
+["Windows temelleri",["Windows iç yapısı: süreç, servis, token, Registry|d1-0","Kullanıcılar, UAC, yerel güvenlik politikası|d1-0","PowerShell temelleri|d3-2","Event Viewer: 4624, 4625 olayları|d1-0","Sertleştirme: CIS Benchmark'a göre bir Windows VM'i sıkılaştır|d1-6 k8"],"windows-notes.md + PowerShell örnekleri"],
+["Veritabanı ve web temelleri",["İlişkisel model, SQL: SELECT, WHERE, JOIN|d0-4","HTML, JavaScript ve DOM|d3-5","Sunucu tarafı: PHP / Node.js mantığı|d3-5","Çerez, oturum, form nasıl çalışır|d3-5","Lab: kendi bilgisayarında küçük bir web uygulaması kur|d0-4 d3-5"],"Mini web uygulaması + README"],
+["Altyapı, matematik ve diğer işletim sistemleri",["Sistem yönetimi: DNS/DHCP sunucusu, yedekleme, yama|d0-6","Modüler aritmetik, olasılık ve temel istatistik|d0-3","macOS iç yapısı: Gatekeeper, SIP, TCC, launchd|d1-3","Mobil işletim sistemleri: Android ve iOS sandbox modeli|d1-4","Faz 1 tekrar ve mini sınav"],"Faz 1 özeti (İngilizce)"],
+["Güvenlik kavramları, etik ve hukuk",["CIA üçlüsü; tehdit, zafiyet, risk","Saldırı türleri: malware, phishing, DoS","Cyber Kill Chain|k24","NIST CSF 2.0: Yönet, Tanımla, Koru, Tespit, Müdahale, Kurtar|k0 d16-5","Etik ve hukuk: TCK 243–245, izinsiz erişim neden her zaman suç|d20-3 d20-6"],"security-fundamentals.md"],
+["Kriptografi 1",["Simetrik şifreleme: AES ve blok modları|d4-0","Asimetrik şifreleme: RSA, ECC, Diffie-Hellman, PKI|d4-1","Hash, salt, bcrypt/Argon2, HMAC|d4-2","Dijital imza ve FIDO2/WebAuthn|d4-4 k21","Lab: John ve Hashcat ile zayıf parola hash'i kır (TryHackMe)|t4-0 t4-1"],"Python ile dosya hash'i hesaplayan script"],
+["Kriptografi 2 ve parola güvenliği",["TLS 1.2/1.3 el sıkışması derinlemesine|d4-3","Kripto hataları: ECB, padding oracle, anahtar tekrarı (CryptoHack)|d4-5","Parola saldırıları ve savunması: Hydra, wordlist'ler, kilitleme, MFA|t4-2 t4-3","Kuantum tehdidi: \"şimdi topla, sonra çöz\"|d19-3","Post-kuantum kriptografi: FIPS 203/204/205 ve geçiş|d4-6 d19-4 k6"],"crypto-notes.md"],
+["Ağ güvenliği",["Firewall, IDS / IPS, Suricata/Snort|d2-5 t1-4","VPN ve tünelleme: IPsec, WireGuard, SSH|d2-4","Derinlemesine savunma, DMZ ve segmentasyon|d17-0 d17-3","Nmap ve Masscan: tarama türleri|t1-0 t1-5","Lab: TryHackMe Nmap odası"],"nmap-cheatsheet.md"],
+["Web güvenliği 1",["OWASP Top 10:2025 genel bakış|d5-0 k9","SQL injection ve parametreli sorgu|d5-1 t2-3","XSS: reflected, stored, DOM|d5-2","Burp Suite ve OWASP ZAP temelleri|d5-8 t2-0 t2-1","Lab: PortSwigger SQLi ve XSS lab'ları"],"Lab writeup: SQLi"],
+["Web güvenliği 2",["IDOR, oturum yönetimi, JWT hataları|d5-4","CSRF ve SSRF|d5-3","Command injection, dosya yükleme; ffuf, Gobuster, Nikto|t2-2 t2-4","API güvenliği: OWASP API Top 10|d5-5 k10","Lab: PortSwigger access control lab'ları"],"Lab writeup: IDOR"],
+["Kimlik ve Active Directory",["AD: domain, DC, OU, GPO, Kerberos ve NTLM|d1-1","Kimlik yaşam döngüsü (joiner-mover-leaver)|d14-0","MFA mimarisi ve MFA yorgunluğu|d14-1","SSO: SAML, OAuth2, OpenID Connect|d14-2","PAM ve Zero Trust (NIST SP 800-207) + TryHackMe AD Basics|d14-3 d14-5 d17-1 k4"],"active-directory-notes.md"],
+["GRC: risk, standart, mevzuat",["Risk yönetimi: NIST RMF, ISO 27005|d20-0","ISO 27001, PCI DSS, SOC 2, CIS Controls v8.1|d20-1 k22 k7","KVKK ve GDPR|d20-2 k25","Güvenlik politikası yazımı|d20-5","NICE Framework: siber güvenlik rolleri ve sen hangisine gidiyorsun|k1"],"Örnek parola politikası (İngilizce)"],
+["Security+ hazırlık 1",["Tehdit aktörleri: APT, hacktivist, suç grupları|d16-2 s10 s11","Güvenli mimari ve referans mimariler|d17-4","İş sürekliliği ve felaket kurtarma: RTO, RPO|d17-5","Professor Messer videoları + not","Deneme soruları"],"Security+ özet notları"],
+["Security+ hazırlık 2",["Güvenlik operasyonları","Olay müdahale süreci (NIST SP 800-61)|k2","Sorumlu açıklama (responsible disclosure)|d20-4","Deneme sınavı|d21-0","Faz 2 sınavı"],"Faz 2 özeti (İngilizce)"],
+["SOC'a giriş",["SOC nedir: L1/L2/L3, vardiya, SLA, MTTD/MTTR|d8-6","Alert triage: true / false positive","Ticket ve eskalasyon","TryHackMe SOC Level 1'e başla","Analist notu yazmak: kısa, net, kanıtlı|d23-2"],"soc-playbook.md taslağı"],
+["Log analizi",["Log türleri ve korelasyon|d8-1","Windows Event ID'leri: 4624, 4625, 4688, 4720","Linux auth.log ve syslog","Sysmon kurulumu ve olayları|t6-4","Lab: brute-force izini loglarda bul"],"Brute-force tespit writeup'ı"],
+["SIEM 1: Splunk",["SIEM kavramı|d8-0","Splunk kurulumu (ücretsiz sürüm)|t6-0","SPL: search, stats, table","Dashboard ve alert","Lab: Splunk BOTS soruları"],"SPL sorgu koleksiyonu"],
+["SIEM 2: Elastic, Wazuh, Sentinel",["ELK Stack mimarisi ve KQL|t6-1","Wazuh kurulumu (homelab için)|t6-2","Microsoft Sentinel ve KQL|t6-3","Korelasyon kuralı yazma","Lab: Wazuh'ta bir alarmı uçtan uca incele"],"wazuh-notes.md"],
+["Tespit mühendisliği",["Tespit mühendisliği yaşam döngüsü|d8-5","Sigma kuralları|t6-5 k19","YARA kuralları|t5-5 k20 d10-5","Suricata kural yapısı","Lab: kendi Sigma kuralını yaz ve test et"],"sigma-rules/ klasörü"],
+["Ağ trafiği analizi",["Wireshark ileri filtreler","Zeek ve Suricata logları|t1-3","C2 ve beaconing nasıl görünür|d7-0","DNS tunneling tespiti","Lab: CyberDefenders PCAP görevi|d9-4"],"PCAP analiz writeup'ı"],
+["Phishing ve insan faktörü",["E-posta başlıkları: SPF, DKIM, DMARC","Şüpheli link ve ek analizi","İkna psikolojisi ve pretexting|d15-2","Farkındalık eğitimi ve güvenlik kültürü tasarımı|d15-1 d15-5","Lab: LetsDefend phishing alert'i"],"Phishing analiz raporu"],
+["Endpoint güvenliği ve EDR",["EDR / XDR nedir|d8-3","Process ağaçları ve şüpheli parent-child","Persistence: Run anahtarları, scheduled task","LOLBins: powershell, certutil, rundll32","Lab: Velociraptor ile uç nokta incelemesi|t6-6"],"Endpoint tespit notları"],
+["Tehdit istihbaratı",["CTI türleri: stratejik, operasyonel, taktik, teknik|d16-0","IOC vs TTP, Pyramid of Pain|d16-1","MITRE ATT&CK ve D3FEND|d7-1 k13 k14","STIX/TAXII, MISP, OpenCTI|d16-3","Lab: bir tehdit aktörü raporunu özetle + dark web izleme farkındalığı|d16-4"],"Tehdit aktörü özeti (İngilizce)"],
+["Tehdit avcılığı ve aldatma",["Hipotez tabanlı tehdit avcılığı|d8-2","Lab: ATT&CK tekniğine göre av sorgusu yaz|d8-2","Honeypot ve canary token|d8-7","İçeriden tehdit (insider threat)|d15-4","Lab: homelab'e canary token yerleştir|d8-7"],"threat-hunting-notes.md"],
+["SOAR ve otomasyon",["SOAR ve playbook mantığı|d8-4","TheHive ve Cortex|t6-7","Python + VirusTotal API ile IOC sorgulama","Güvenlik operasyonlarında yapay zekâ: faydası ve sınırı|d19-2","Proje: ioc-checker'ı yayınla"],"ioc-checker projesi"],
+["Zafiyet yönetimi",["CVE, CVSS v4, EPSS, CISA KEV|k17 k18 d22-2","Nessus / OpenVAS ile tarama|t3-3","Önceliklendirme: tarama çıktısını riske çevirmek|d6-3","Yama yönetimi süreci","Faz 3 sınavı"],"Faz 3 özeti"],
+["Olay müdahalesi",["IR yaşam döngüsü|d9-0","Delil, chain of custody, write-blocker, Faraday çantası|d9-1 h6-0 h6-2","Containment stratejileri","Kriz anında sakin kalmak ve önceliklendirmek|d23-4","Olay raporu yazma|d9-6"],"Incident report örneği"],
+["Disk adli bilişimi",["Disk artefaktları: MFT, Prefetch, LNK, Registry|d9-2","FTK Imager ile imaj alma|t7-1","Autopsy ile inceleme|t7-0","KAPE ve Eric Zimmerman araçları|t7-3 t7-4","Lab: Plaso ile zaman çizelgesi|t7-5"],"Disk forensics writeup'ı"],
+["Bellek ve mobil adli bilişim",["Sanal bellek ve süreç adres alanı|d1-5","Volatility ile bellek analizi|d9-3 t7-2","Fileless ve bellek içi zararlıları yakalamak|d10-6","Mobil adli bilişim (kavramsal)|d9-5 h6-1","Lab: TryHackMe bellek forensics odası"],"Memory forensics writeup'ı"],
+["C ve bellek güvenliği",["C: değişken, işaretçi, bellek ayırma|d3-3","Stack ve heap; buffer overflow neden oluşur|d3-3","CWE ve CAPEC: hata sınıfları|k15","Go ve Rust: bellek güvenliği nasıl sağlanır|d3-6","Lab: küçük bir C programını GDB ile adım adım izle|d3-3"],"c-memory-notes.md"],
+["Assembly",["x86/x64 register'lar ve temel komutlar|d3-4","Çağrı kuralları ve stack frame|d3-4","ARM farkları|d3-4","Derlenmiş koddan C'ye geri okuma|d3-4","Lab: picoCTF kolay RE soruları|d21-4"],"assembly-notes.md"],
+["Zararlı yazılım analizi 1",["Zararlı türleri ve analiz ortamı: FLARE VM, REMnux|t0-4 t0-5","Statik analiz: hash, strings, PE, PEStudio|d10-0 t5-4","Dinamik analiz ve sandbox: ANY.RUN, Cuckoo|d10-1 t5-7","IOC çıkarma","Lab: şüpheli dosya analiz raporu"],"Malware analiz raporu"],
+["Tersine mühendislik",["Ghidra ile decompile|d10-2 t5-0","IDA Free ve Radare2/Cutter|t5-1 t5-3","x64dbg ile debug|d10-3 t5-2","Packer ve obfuscation|d10-4","Lab: crackmes.one'dan kolay bir crackme"],"RE writeup'ı"],
+["Zararlı yazılım analizi 2",["Rootkit, bootkit ve Secure Boot","Tespit atlatma kavramları: saldırgan EDR'den nasıl saklanır|d7-3","Zararlı aileleri ve sınıflandırma|d10-5","Lab: YARA ile örnek koleksiyonunda av","Faz 4 sınavı"],"Faz 4 özeti"],
+["Sızma testi metodolojisi",["Yaşam döngüsü: kapsamdan rapora|d6-0","PTES, OSSTMM, NIST SP 800-115, OWASP WSTG|d6-1 k3 k12","Kapsam, yazılı izin, Rules of Engagement|d6-5","Raporlama: yönetici özeti ve teknik bulgu|d6-6","TryHackMe Jr Penetration Tester'a başla"],"Örnek pentest rapor şablonu"],
+["Keşif, OSINT ve OpSec",["Pasif ve aktif keşif|d6-2","OSINT metodolojisi ve OSINT Framework|d15-0 t8-4","theHarvester, Maltego, SpiderFoot|t8-0 t8-1 t8-3","Shodan ve Censys|t8-2","OpSec ve anonimlik: Tails, Whonix, Qubes, steganografi|d15-6 t0-7 t0-8 t0-9"],"OSINT metodoloji notu (yalnızca kendi alan adın üzerinde)"],
+["Sömürü kavramları",["Metasploit ile lab'da sömürü|t3-0","Linux yetki yükseltme","Windows yetki yükseltme","LLMNR/NBT-NS zehirleme ve neden kapatılmalı|t1-7","Sömürü sonrası ve yanal hareket|d6-4"],"privesc-notes.md"],
+["Active Directory saldırı yüzeyi",["Kerberoasting, pass-the-hash, DCSync: ne, nasıl tespit|d14-4","BloodHound ile saldırı yollarını görmek|t3-2","Impacket|t3-1","Bu saldırıların bıraktığı Event ID'ler","Lab: TryHackMe AD odaları"],"AD saldırı ve tespit eşlemesi"],
+["Kırmızı ve mor takım",["Adversary emulation planlama|d7-2","Caldera ve Atomic Red Team|t3-4","Mor takım: saldırı → tespit → iyileştirme|d7-5","Fiziksel ve sosyal mühendislik entegrasyonu|d7-4 d15-3","Lab: bir ATT&CK tekniğini simüle et, tespitini yaz"],"Purple team raporu"],
+["CTF haftası",["Jeopardy: web soruları|d21-4","Kripto soruları","Forensics soruları","Pwn / RE soruları","Writeup yaz ve yayınla"],"2 CTF writeup'ı"],
+["Bug bounty ve saldırgan sertifikalar",["Bug bounty: kapsam ve program kuralları|d21-5","OSCP, PNPT, OSWE, CEH karşılaştırması|d21-1","Örnek raporları oku (HackerOne Hacktivity)","Öğrendiğini anlatmak: blog/writeup|d22-4","Faz 5 sınavı"],"Faz 5 özeti"],
+["Bulut güvenliği 1",["Paylaşılan sorumluluk modeli|d11-0","Bulut ağı: VPC, security group, NACL|d2-7","Bulut IAM: politika, rol, en az yetki|d11-1","Bulut logları: CloudTrail, Activity Log","Lab: flaws.cloud|d11-6"],"cloud-security-checklist.md"],
+["Bulut 2 ve konteyner",["CSPM: Prowler, ScoutSuite|d11-2 t9-0","Docker güvenliği|d11-3","Kubernetes güvenliği: RBAC, network policy|d11-4","Serverless güvenlik|d11-5","Lab: Trivy ile imaj taraması|t9-1"],"container-security-notes.md"],
+["DevSecOps",["Güvenli yazılım geliştirme (Secure SDLC)|d5-6","SAST / DAST / IAST, Semgrep|d5-7 t9-4","CI/CD boru hattı güvenliği|d18-0","SCA ve SBOM|d18-1 d18-2","IaC ve gizli bilgi: Checkov, gitleaks|d18-3 d18-4 t9-2 t9-3"],"Kendi reposuna GitHub Actions güvenlik taraması"],
+["Tehdit modelleme ve tedarik zinciri",["Tehdit modelleme: STRIDE, DREAD, PASTA|d17-2","Tedarik zinciri saldırıları: SolarWinds, xz-utils|d18-5 k5","Lab: kendi projen için STRIDE tablosu|d17-2","Zero Trust tekrar: kimlik + cihaz + bağlam|d17-1","Haftalık tekrar"],"threat-model.md"],
+["Mobil, IoT ve donanım",["Mobil uygulama testi: OWASP MASVS/MASTG|d12-0","IoT cihaz değerlendirmesi|d12-1","Donanım: UART, JTAG, SPI; Bus Pirate, JTAGulator, lojik analizör|d12-5 h5-0 h5-1 h5-2 h5-3 h5-4","USB/HID saldırı cihazları ve savunması|h0-0 h0-1 h0-2 h0-3 h0-4 h0-5","Ağ implantları ve NAC ile savunma|h1-0 h1-1 h1-2 h1-3 h1-4 h1-5 h1-6"],"hardware-threats.md"],
+["OT/ICS ve kritik altyapı",["ICS/SCADA, PLC, HMI, Purdue modeli|d12-2","Modbus, DNP3, Profinet|d12-3","Kritik altyapı ve IEC 62443|d12-4 k23","Otomotiv (CAN Bus), havacılık (ADS-B), uydu|d12-6","Lab: bir ICS PCAP'ini incele"],"ics-notes.md"],
+["Kablosuz, RF ve fiziksel güvenlik",["Wi-Fi güvenliği: WPA2/WPA3 ve saldırı cihazları|d13-0 h2-0 h2-1 h2-2 h2-3","SDR ve RF: RTL-SDR ile ADS-B dinle; SIGINT farkındalığı|d13-1 d13-4 h3-0 h3-1 h3-2 h3-3 h3-4 h3-5","RFID/NFC: Flipper, Proxmark ve şifreli kartlar|d13-2 h4-0 h4-1 h4-2 h4-3 h4-4 h4-5","Fiziksel güvenlik testi ilkeleri|d13-3 h6-3 h6-4 h6-5","Yan kanal saldırıları ve ChipWhisperer|d13-5 h5-5"],"wireless-rf-notes.md"],
+["Yapay zekâ güvenliği ve gelecek",["AI/ML güvenliği ve MITRE ATLAS|d19-0 k16","LLM güvenliği: prompt injection, OWASP LLM Top 10|d19-1 k11","Veri zehirleme ve model izleme|d19-6","Gelişen alanları takip etme yöntemi|d19-5","Faz 6 sınavı"],"Faz 6 özeti"],
+["Homelab 1",["Lab mimarisini tasarla|d21-6","Sanal ağ kurulumu; BlackArch, Athena, CSI Linux'a göz at|t0-2 t0-3 t0-6","Windows DC kurulumu","Wazuh / Splunk forwarder","Mimariyi diyagramla"],"homelab/ README + diyagram"],
 ["Homelab 2",["Atomic Red Team ile saldırı simülasyonu","Tespit kuralı yaz","Dashboard oluştur","Bulguları belgele","Homelab rehberini tamamla"],"Homelab tespit raporu"],
-["Otomasyon",["Python log parser","VirusTotal API ile IOC sorgulama","SOAR kavramı","Script'leri temizle ve belgele","Projeyi yayınla"],"ioc-checker projesi"],
-["CTF ve pratik",["Blue Team Labs Online görevi","CyberDefenders görevi","LetsDefend alert'leri","Writeup yaz","Writeup'ı yayınla"],"2 yeni writeup"],
-["Sertifika sprinti 1",["Hedef sertifikayı seç (Security+ / BTL1 / SAL1)","Zayıf konuları listele","Yoğun tekrar","Deneme sınavı","Hata analizi"],"Çalışma planı ve hata listesi"],
-["Sertifika sprinti 2",["Zayıf konu tekrarı 1","Zayıf konu tekrarı 2","Final deneme sınavı","Hata analizi","Sınav randevusu"],"Sertifika rozeti (geçince)"],
-["CV ve LinkedIn",["İngilizce tek sayfa CV","LinkedIn profili","GitHub profil README'si","Portfolyo projelerini öne çıkar","Geri bildirim al ve düzelt"],"Profil README'si"],
-["Mülakat hazırlığı",["Teknik sorular: ağ ve işletim sistemi","Teknik sorular: SOC senaryoları","STAR yöntemiyle davranışsal sorular","İngilizce kendini tanıtma","Deneme mülakatı"],"interview-prep.md"],
-["Başvuru haftası",["Şirket araştırması","Başvurular (haftalık hedef: 10)","Ağ kurma: LinkedIn ve etkinlikler","Ev ödevi (take-home) pratiği","Takip e-postaları"],"Başvuru takip tablosu"],
-["Sürdürme",["Yeni bir CTF görevi","İleri konu seç","Topluluğa katkı","Blog yazısı","Genel değerlendirme"],"Blog yazısı"]
+["Sertifika sprinti",["Hedef sertifikayı seç (Security+ / BTL1 / SAL1 / CySA+)|d21-2","Bulut sertifikalarına bakış|d21-3","Zayıf konuları yoğun tekrar","Deneme sınavı","Hata analizi ve sınav randevusu"],"Çalışma planı ve hata listesi"],
+["CV ve mülakat",["İngilizce tek sayfa CV, LinkedIn, GitHub profil README'si","Teknik sorular: ağ, işletim sistemi, SOC senaryoları","Takım çalışması ve STAR yöntemi|d23-3","İngilizce kendini tanıtma","Deneme mülakatı"],"interview-prep.md"],
+["Başvuru ve sürekli öğrenme",["Başvurular (haftalık hedef: 10)","Konferanslar: DEF CON, Black Hat, BSides kayıtları|d22-0","Araştırma blogları ve topluluklar|d22-1 d22-3","Kişisel güncel kalma rutini kur|d22-5","Genel değerlendirme: \"bilmiyorum, öğreneceğim\"|d23-5"],"Blog yazısı"]
 ];
 // [minHafta, soru, şıklar, doğruİndeks, açıklama]
 const QB=[
@@ -221,41 +247,72 @@ const QB=[
 [7,"Bash'te bir scriptin ilk argümanına nasıl erişilir?",["$0","$1","$ARG","%1"],1,"$0 scriptin adıdır."],
 [8,"Windows'ta başarısız oturum açma olayının Event ID'si?",["4624","4625","4688","1102"],1,"4624 başarılı, 4625 başarısız oturum."],
 [8,"Windows Registry nedir?",["Bir antivirüs","Sistem ve uygulama ayarlarının tutulduğu hiyerarşik veritabanı","Bir log dosyası","Bir ağ protokolü"],1,"Saldırganlar kalıcılık için sık kullanır."],
-[9,"CIA üçlüsündeki Integrity (bütünlük) neyi ifade eder?",["Verinin sadece yetkililerce görülmesi","Verinin izinsiz değiştirilmemesi","Sistemin her zaman erişilebilir olması","Verinin yedeklenmesi"],1,"Gizlilik = Confidentiality, erişilebilirlik = Availability."],
-[9,"Hangisi MFA'ya örnektir?",["İki farklı şifre","Şifre + telefona gelen kod","Çok uzun bir şifre","Kullanıcı adı + şifre"],1,"Farklı faktör türleri gerekir: bildiğin + sahip olduğun."],
-[9,"Zafiyet (vulnerability) en iyi nasıl tanımlanır?",["Saldırgan kişi","Sistemdeki istismar edilebilir zayıflık","Kaybın maddi değeri","Güvenlik duvarı kuralı"],1,"Tehdit, zafiyeti istismar edebilecek şeydir."],
-[10,"Hash fonksiyonunun özelliği hangisidir?",["Geri çözülebilir","Tek yönlüdür; aynı girdi hep aynı çıktıyı verir","Anahtar gerektirir","Çıktı uzunluğu girdiye göre değişir"],1,"Şifreleme geri çözülebilir, hash çözülemez."],
-[10,"Asimetrik şifrelemede alıcıya gizli mesaj göndermek için hangi anahtar kullanılır?",["Göndericinin özel anahtarı","Alıcının açık anahtarı","Alıcının özel anahtarı","Paylaşılan simetrik anahtar"],1,"Açık anahtarla şifrelenen, sadece özel anahtarla çözülür."],
-[11,"Nmap'te -sV parametresi ne yapar?",["İşletim sistemini tespit eder","Servis sürümlerini tespit eder","Sessiz tarama yapar","UDP taraması yapar"],1,"-O işletim sistemi, -sU UDP taraması."],
-[11,"IDS ile IPS arasındaki temel fark?",["IDS engeller, IPS sadece uyarır","IDS tespit edip uyarır, IPS trafiği engelleyebilir","Aynıdır","IPS sadece log okur"],1,"IPS trafik yolunun üzerinde (inline) çalışır."],
-[12,"SQL Injection'a karşı en etkili savunma?",["Şifreleri uzatmak","Parametreli sorgular (prepared statements)","HTTPS kullanmak","Captcha"],1,"Kullanıcı girdisi sorgu kodundan ayrılır."],
-[12,"Stored XSS'in reflected XSS'ten farkı?",["Zararlı kod sunucuda saklanır ve diğer kullanıcılara sunulur","Sadece URL'de bulunur","Sadece veritabanını etkiler","Fark yoktur"],0,"Reflected XSS istekle gelir ve anında yansır."],
-[13,"Kullanıcı URL'de id=101'i id=102 yapıp başkasının faturasını görüyor. Bu hangi zafiyet?",["XSS","IDOR / Broken Access Control","CSRF","DoS"],1,"Sunucu nesnenin sahibini kontrol etmiyor."],
-[13,"Burp Suite Repeater ne işe yarar?",["İsteği değiştirip tekrar göndermek","Şifre kırmak","Port taramak","Log toplamak"],0,"Bir isteği defalarca elle değiştirip denersin."],
-[14,"Active Directory'de kimlik doğrulamayı yöneten sunucu?",["DNS sunucusu","Domain Controller","Web sunucusu","DHCP sunucusu"],1,"DC, Kerberos ve NTLM doğrulamasını yapar."],
-[14,"Kerberos'ta kullanıcının aldığı ilk bilet?",["TGS","TGT","NTLM hash","GPO"],1,"TGT ile servis biletleri (TGS) istenir."],
-[15,"Dosyaları şifreleyip fidye isteyen zararlı?",["Worm","Ransomware","Adware","Rootkit"],1,"Worm kendi kendine yayılır."],
-[15,"Hangisi bir IOC örneğidir?",["Şirket logosu","Zararlı dosyanın SHA-256 hash'i","Firewall markası","Çalışan sayısı"],1,"IP, alan adı ve hash'ler tipik IOC'lerdir."],
-[16,"MITRE ATT&CK nedir?",["Bir antivirüs","Saldırgan taktik ve tekniklerinin bilgi tabanı","Bir sertifika","Bir programlama dili"],1,"Örn. T1059 Command and Scripting Interpreter."],
-[16,"NIST CSF'nin Detect fonksiyonu neyi kapsar?",["Varlık envanteri","Olayları tespit etme ve izleme","Yedekten geri dönüş","Eğitim"],1,"Fonksiyonlar: Govern, Identify, Protect, Detect, Respond, Recover."],
-[18,"NIST olay müdahale döngüsünde Containment hangi aşamadadır?",["Hazırlık","Tespit ve Analiz","Sınırlama, Temizleme ve Kurtarma","Olay Sonrası"],2,"Önce yayılmayı durdurursun, sonra temizlersin."],
-[19,"True positive ne demektir?",["Alarm verildi ve gerçekten saldırı var","Alarm verildi ama saldırı yok","Alarm yok ama saldırı var","Alarm yok, saldırı yok"],0,"Alarm var ama saldırı yoksa false positive."],
-[19,"SOC L1 analistinin temel görevi?",["Zararlı yazılım geliştirmek","Alert'leri ilk incelemek ve gerekirse eskalasyon","Ağ kablolamak","Bütçe hazırlamak"],1,"Triage ve doğru eskalasyon L1'in işidir."],
-[20,"Windows'ta yeni process oluşturma olayı hangi Event ID'dir?",["4624","4688","4720","7045"],1,"4720 kullanıcı oluşturma, 7045 servis kurulumu."],
-[20,"Kısa sürede tek IP'den çok sayıda 4625 görmek neye işaret edebilir?",["Yazılım güncellemesi","Brute-force / parola deneme saldırısı","Normal oturum","Yedekleme"],1,"Ardından gelen bir 4624 başarılı girişe dikkat et."],
-[20,"Sysmon Event ID 3 neyi kaydeder?",["Process oluşturma","Ağ bağlantısı","Dosya silme","Registry değişikliği"],1,"Event ID 1 process oluşturmadır."],
-[21,"Splunk'ta sonuçları bir alana göre saymak için?",["| count by","| stats count by alan","| sum alan","| group alan"],1,"Örn: | stats count by src_ip"],
-[22,"Sigma kuralları nedir?",["Sadece Splunk'a özel sorgu","SIEM'den bağımsız, paylaşılabilir tespit kuralı formatı","Antivirüs imzası","Firewall kuralı"],1,"Sigma kuralları farklı SIEM sorgularına dönüştürülebilir."],
-[23,"Düzenli aralıklarla aynı dış IP'ye giden küçük bağlantılar neye işaret edebilir?",["Yedekleme","C2 beaconing","DNS önbelleği","Yazıcı trafiği"],1,"Zararlı, komut sunucusuna düzenli sinyal gönderir."],
-[24,"SPF kaydı neyi doğrular?",["E-postanın şifreli olduğunu","Gönderen sunucunun o alan adı adına göndermeye yetkili olduğunu","Eki","Alıcının adresini"],1,"DKIM imzayı, DMARC politikayı belirler."],
-[24,"Phishing şüphesinde ilk bakılacak başlık alanlarından biri?",["Konu satırının yazı tipi","Return-Path ve Received zinciri","E-postanın rengi","İmza"],1,"Gerçek gönderim yolu Received satırlarındadır."],
-[25,"winword.exe'nin powershell.exe başlatması neden şüphelidir?",["Word her zaman PowerShell açar","Office makrosuyla zararlı çalıştırma göstergesi olabilir","PowerShell bir virüstür","Şüpheli değildir"],1,"Şüpheli parent-child ilişkisi klasik bir tespit kuralıdır."],
-[25,"Hangisi bir persistence (kalıcılık) tekniğidir?",["Ekran görüntüsü almak","Run registry anahtarına kayıt eklemek","Port taramak","Ping atmak"],1,"Sistem her açıldığında zararlı yeniden çalışır."],
-[26,"Pyramid of Pain'in tepesinde (saldırganın değiştirmesi en zor) ne vardır?",["Hash değerleri","IP adresleri","TTP'ler","Alan adları"],2,"Hash'i değiştirmek kolay, davranışı değiştirmek zordur."],
-[27,"Chain of custody neden önemlidir?",["Hız için","Kanıtın bütünlüğünü ve kimde olduğunu belgelemek için","Maliyet için","Yedekleme için"],1,"Hukuki süreçte kanıtın geçerliliği buna bağlıdır."],
-[28,"Bellek (RAM) imajı analizinde sık kullanılan araç?",["Nmap","Volatility","Burp Suite","Hydra"],1,"Volatility süreçleri, bağlantıları ve enjeksiyonları gösterir."],
-[29,"Bulutta paylaşımlı sorumluluk modelinde müşterinin sorumluluğu genelde?",["Veri merkezinin fiziksel güvenliği","Kendi verisi ve kimlik/erişim yapılandırması","Hipervizör","Donanım"],1,"Sağlayıcı altyapıyı, sen yapılandırmayı korursun."],
-[30,"CVSS neyi ölçer?",["Şirket büyüklüğünü","Bir zafiyetin ciddiyet puanını","Ağ hızını","Log miktarını"],1,"0–10 arası puan; 9+ kritik."]
+[11,"CIA üçlüsündeki Integrity (bütünlük) neyi ifade eder?",["Verinin sadece yetkililerce görülmesi","Verinin izinsiz değiştirilmemesi","Sistemin her zaman erişilebilir olması","Verinin yedeklenmesi"],1,"Gizlilik = Confidentiality, erişilebilirlik = Availability."],
+[11,"Hangisi MFA'ya örnektir?",["İki farklı şifre","Şifre + telefona gelen kod","Çok uzun bir şifre","Kullanıcı adı + şifre"],1,"Farklı faktör türleri gerekir: bildiğin + sahip olduğun."],
+[11,"Zafiyet (vulnerability) en iyi nasıl tanımlanır?",["Saldırgan kişi","Sistemdeki istismar edilebilir zayıflık","Kaybın maddi değeri","Güvenlik duvarı kuralı"],1,"Tehdit, zafiyeti istismar edebilecek şeydir."],
+[12,"Hash fonksiyonunun özelliği hangisidir?",["Geri çözülebilir","Tek yönlüdür; aynı girdi hep aynı çıktıyı verir","Anahtar gerektirir","Çıktı uzunluğu girdiye göre değişir"],1,"Şifreleme geri çözülebilir, hash çözülemez."],
+[12,"Asimetrik şifrelemede alıcıya gizli mesaj göndermek için hangi anahtar kullanılır?",["Göndericinin özel anahtarı","Alıcının açık anahtarı","Alıcının özel anahtarı","Paylaşılan simetrik anahtar"],1,"Açık anahtarla şifrelenen, sadece özel anahtarla çözülür."],
+[14,"Nmap'te -sV parametresi ne yapar?",["İşletim sistemini tespit eder","Servis sürümlerini tespit eder","Sessiz tarama yapar","UDP taraması yapar"],1,"-O işletim sistemi, -sU UDP taraması."],
+[14,"IDS ile IPS arasındaki temel fark?",["IDS engeller, IPS sadece uyarır","IDS tespit edip uyarır, IPS trafiği engelleyebilir","Aynıdır","IPS sadece log okur"],1,"IPS trafik yolunun üzerinde (inline) çalışır."],
+[15,"SQL Injection'a karşı en etkili savunma?",["Şifreleri uzatmak","Parametreli sorgular (prepared statements)","HTTPS kullanmak","Captcha"],1,"Kullanıcı girdisi sorgu kodundan ayrılır."],
+[15,"Stored XSS'in reflected XSS'ten farkı?",["Zararlı kod sunucuda saklanır ve diğer kullanıcılara sunulur","Sadece URL'de bulunur","Sadece veritabanını etkiler","Fark yoktur"],0,"Reflected XSS istekle gelir ve anında yansır."],
+[16,"Kullanıcı URL'de id=101'i id=102 yapıp başkasının faturasını görüyor. Bu hangi zafiyet?",["XSS","IDOR / Broken Access Control","CSRF","DoS"],1,"Sunucu nesnenin sahibini kontrol etmiyor."],
+[16,"Burp Suite Repeater ne işe yarar?",["İsteği değiştirip tekrar göndermek","Şifre kırmak","Port taramak","Log toplamak"],0,"Bir isteği defalarca elle değiştirip denersin."],
+[17,"Active Directory'de kimlik doğrulamayı yöneten sunucu?",["DNS sunucusu","Domain Controller","Web sunucusu","DHCP sunucusu"],1,"DC, Kerberos ve NTLM doğrulamasını yapar."],
+[17,"Kerberos'ta kullanıcının aldığı ilk bilet?",["TGS","TGT","NTLM hash","GPO"],1,"TGT ile servis biletleri (TGS) istenir."],
+[38,"Dosyaları şifreleyip fidye isteyen zararlı?",["Worm","Ransomware","Adware","Rootkit"],1,"Worm kendi kendine yayılır."],
+[38,"Hangisi bir IOC örneğidir?",["Şirket logosu","Zararlı dosyanın SHA-256 hash'i","Firewall markası","Çalışan sayısı"],1,"IP, alan adı ve hash'ler tipik IOC'lerdir."],
+[29,"MITRE ATT&CK nedir?",["Bir antivirüs","Saldırgan taktik ve tekniklerinin bilgi tabanı","Bir sertifika","Bir programlama dili"],1,"Örn. T1059 Command and Scripting Interpreter."],
+[29,"NIST CSF'nin Detect fonksiyonu neyi kapsar?",["Varlık envanteri","Olayları tespit etme ve izleme","Yedekten geri dönüş","Eğitim"],1,"Fonksiyonlar: Govern, Identify, Protect, Detect, Respond, Recover."],
+[20,"NIST olay müdahale döngüsünde Containment hangi aşamadadır?",["Hazırlık","Tespit ve Analiz","Sınırlama, Temizleme ve Kurtarma","Olay Sonrası"],2,"Önce yayılmayı durdurursun, sonra temizlersin."],
+[21,"True positive ne demektir?",["Alarm verildi ve gerçekten saldırı var","Alarm verildi ama saldırı yok","Alarm yok ama saldırı var","Alarm yok, saldırı yok"],0,"Alarm var ama saldırı yoksa false positive."],
+[21,"SOC L1 analistinin temel görevi?",["Zararlı yazılım geliştirmek","Alert'leri ilk incelemek ve gerekirse eskalasyon","Ağ kablolamak","Bütçe hazırlamak"],1,"Triage ve doğru eskalasyon L1'in işidir."],
+[22,"Windows'ta yeni process oluşturma olayı hangi Event ID'dir?",["4624","4688","4720","7045"],1,"4720 kullanıcı oluşturma, 7045 servis kurulumu."],
+[22,"Kısa sürede tek IP'den çok sayıda 4625 görmek neye işaret edebilir?",["Yazılım güncellemesi","Brute-force / parola deneme saldırısı","Normal oturum","Yedekleme"],1,"Ardından gelen bir 4624 başarılı girişe dikkat et."],
+[22,"Sysmon Event ID 3 neyi kaydeder?",["Process oluşturma","Ağ bağlantısı","Dosya silme","Registry değişikliği"],1,"Event ID 1 process oluşturmadır."],
+[23,"Splunk'ta sonuçları bir alana göre saymak için?",["| count by","| stats count by alan","| sum alan","| group alan"],1,"Örn: | stats count by src_ip"],
+[25,"Sigma kuralları nedir?",["Sadece Splunk'a özel sorgu","SIEM'den bağımsız, paylaşılabilir tespit kuralı formatı","Antivirüs imzası","Firewall kuralı"],1,"Sigma kuralları farklı SIEM sorgularına dönüştürülebilir."],
+[26,"Düzenli aralıklarla aynı dış IP'ye giden küçük bağlantılar neye işaret edebilir?",["Yedekleme","C2 beaconing","DNS önbelleği","Yazıcı trafiği"],1,"Zararlı, komut sunucusuna düzenli sinyal gönderir."],
+[27,"SPF kaydı neyi doğrular?",["E-postanın şifreli olduğunu","Gönderen sunucunun o alan adı adına göndermeye yetkili olduğunu","Eki","Alıcının adresini"],1,"DKIM imzayı, DMARC politikayı belirler."],
+[27,"Phishing şüphesinde ilk bakılacak başlık alanlarından biri?",["Konu satırının yazı tipi","Return-Path ve Received zinciri","E-postanın rengi","İmza"],1,"Gerçek gönderim yolu Received satırlarındadır."],
+[28,"winword.exe'nin powershell.exe başlatması neden şüphelidir?",["Word her zaman PowerShell açar","Office makrosuyla zararlı çalıştırma göstergesi olabilir","PowerShell bir virüstür","Şüpheli değildir"],1,"Şüpheli parent-child ilişkisi klasik bir tespit kuralıdır."],
+[28,"Hangisi bir persistence (kalıcılık) tekniğidir?",["Ekran görüntüsü almak","Run registry anahtarına kayıt eklemek","Port taramak","Ping atmak"],1,"Sistem her açıldığında zararlı yeniden çalışır."],
+[29,"Pyramid of Pain'in tepesinde (saldırganın değiştirmesi en zor) ne vardır?",["Hash değerleri","IP adresleri","TTP'ler","Alan adları"],2,"Hash'i değiştirmek kolay, davranışı değiştirmek zordur."],
+[33,"Chain of custody neden önemlidir?",["Hız için","Kanıtın bütünlüğünü ve kimde olduğunu belgelemek için","Maliyet için","Yedekleme için"],1,"Hukuki süreçte kanıtın geçerliliği buna bağlıdır."],
+[35,"Bellek (RAM) imajı analizinde sık kullanılan araç?",["Nmap","Volatility","Burp Suite","Hydra"],1,"Volatility süreçleri, bağlantıları ve enjeksiyonları gösterir."],
+[48,"Bulutta paylaşımlı sorumluluk modelinde müşterinin sorumluluğu genelde?",["Veri merkezinin fiziksel güvenliği","Kendi verisi ve kimlik/erişim yapılandırması","Hipervizör","Donanım"],1,"Sağlayıcı altyapıyı, sen yapılandırmayı korursun."],
+[32,"CVSS neyi ölçer?",["Şirket büyüklüğünü","Bir zafiyetin ciddiyet puanını","Ağ hızını","Log miktarını"],1,"0–10 arası puan; 9+ kritik."],
+[1,"0x41 onaltılık değerinin ASCII karşılığı nedir?",["a","A","1","@"],1,"0x41 = 65 = 'A'; küçük 'a' 0x61'dir."],
+[1,"İşletim sisteminde çekirdeğin (kernel) çalıştığı ayrıcalık seviyesi hangisidir?",["Ring 3","Ring 0","Ring 1","Ring 5"],1,"Uygulamalar Ring 3'te, çekirdek Ring 0'da çalışır; hipervizör kavramsal olarak Ring −1'dir."],
+[1,"Gri şapkalı hacker'ı beyaz şapkalıdan ayıran temel fark nedir?",["Daha yetenekli olması","İzin almadan sisteme girmesi","Sadece Linux kullanması","Para kazanmaması"],1,"Niyet kötü olmasa bile izinsiz erişim suçtur; beyaz şapka yazılı izinle çalışır."],
+[9,"SQL'de iki tabloyu ortak bir alan üzerinden birleştiren ifade?",["MERGE","JOIN","UNION ALL","LINK"],1,"JOIN ilişkili satırları birleştirir; UNION sonuç kümelerini alt alta ekler."],
+[11,"Türkiye'de izinsiz bilişim sistemine girme hangi kanunla suç olarak düzenlenir?",["KVKK","TCK 243","Medeni Kanun","İş Kanunu"],1,"TCK 243–245 bilişim suçlarını düzenler; KVKK kişisel verilerle ilgilidir."],
+[13,"Post-kuantum kriptografi için NIST'in yayımladığı anahtar kapsülleme standardı?",["FIPS 140-3","FIPS 203 (ML-KEM)","FIPS 197 (AES)","RFC 1918"],1,"FIPS 203 ML-KEM, 204 ML-DSA, 205 SLH-DSA'dır."],
+[13,"Bir parola veritabanında tuz (salt) kullanmanın amacı?",["Hash'i daha kısa yapmak","Aynı parolaların aynı hash'i üretmesini ve hazır tabloları engellemek","Parolayı geri çözmek","Ağ trafiğini şifrelemek"],1,"Her kullanıcıya farklı salt, rainbow table'ları işe yaramaz kılar."],
+[17,"Oltalamaya en dayanıklı MFA yöntemi hangisidir?",["SMS kodu","FIDO2 / güvenlik anahtarı","E-posta ile gelen link","Güvenlik sorusu"],1,"FIDO2 anahtarı alan adına bağlıdır; sahte siteye kimlik bilgisi vermez."],
+[18,"ISO 27001 nedir?",["Bir antivirüs ürünü","Bilgi güvenliği yönetim sistemi standardı","Bir programlama dili","Bir ağ protokolü"],1,"Kurumların ISMS kurup belgelendirildiği uluslararası standarttır."],
+[19,"RPO (Recovery Point Objective) neyi ifade eder?",["Sistemin ne kadar sürede ayağa kalkacağını","Kabul edilebilir en fazla veri kaybı süresini","Yedek sayısını","Sunucu sayısını"],1,"RTO kurtarma süresi, RPO kaybedilebilecek veri aralığıdır."],
+[24,"Wazuh nedir?",["Ticari bir firewall","Açık kaynak SIEM/XDR platformu","Bir parola kırıcı","Bir web tarayıcı"],1,"Homelab'de log toplama ve tespit için kullanılır."],
+[25,"YARA kuralları en çok ne için kullanılır?",["Ağ yönlendirme","Dosyalarda desen eşleyerek zararlı yazılım tespiti","Parola saklama","Web sunucusu kurma"],1,"Strings ve koşullarla zararlı ailelerini tanımlar."],
+[29,"MITRE D3FEND neyi kataloglar?",["Saldırgan grupları","Savunma tekniklerini","CVE'leri","Sertifikaları"],1,"ATT&CK saldırıyı, D3FEND savunma karşılıklarını tanımlar."],
+[30,"Canary token'ın amacı nedir?",["Ağı hızlandırmak","Erişildiğinde alarm veren tuzak öğe ile saldırganı erken fark etmek","Parolaları yedeklemek","Log silmek"],1,"Aldatma (deception) teknolojisinin basit ve etkili bir örneğidir."],
+[31,"SOAR'ın SOC'a temel katkısı?",["Donanım üretmek","Tekrarlayan triyaj ve müdahale adımlarını playbook ile otomatikleştirmek","Kod derlemek","E-posta sunucusu olmak"],1,"Analist zamanını kararlara ayırmasını sağlar."],
+[34,"Windows'ta Prefetch dosyaları adli bilişimde neyi gösterir?",["Ağ bağlantılarını","Bir programın çalıştırıldığını ve zamanını","Parolaları","Yazıcı ayarlarını"],1,"Çalıştırma kanıtı (evidence of execution) için temel artefakttır."],
+[35,"Diske hiç dosya yazmadan bellekte çalışan zararlıyı yakalamak için en uygun yöntem?",["Disk imajı almak","Bellek dökümü almak ve analiz etmek","Bilgisayarı kapatmak","Antivirüsü kaldırmak"],1,"Fileless zararlılar RAM'de iz bırakır; kapatmak delili yok eder."],
+[36,"Buffer overflow'un temel nedeni nedir?",["Ağın yavaş olması","Programın ayrılan bellekten fazla veri yazmasına izin vermesi","Parolanın kısa olması","Diskin dolması"],1,"Sınır kontrolü yapılmayan kopyalama işlemleri bitişik belleği bozar."],
+[37,"x86-64'te fonksiyon dönüş değeri genelde hangi register'da tutulur?",["RSP","RAX","RIP","RBP"],1,"RSP yığın işaretçisi, RIP sıradaki komut, RBP çerçeve tabanıdır."],
+[39,"Ghidra nedir?",["Bir SIEM","Açık kaynak disassembler/decompiler","Bir VPN","Bir parola yöneticisi"],1,"NSA tarafından yayımlanan tersine mühendislik aracıdır."],
+[41,"Sızma testine başlamadan önce mutlaka gereken şey?",["Hızlı internet","Yazılı izin ve tanımlı kapsam","Kali Linux","Bir exploit"],1,"İzin ve kapsam olmadan yapılan test yasadışıdır."],
+[42,"Pasif keşfin aktif keşiften farkı?",["Pasif keşif hedefe doğrudan paket göndermez","Pasif keşif daha hızlıdır","Aktif keşif yasaldır, pasif değildir","Fark yoktur"],0,"Pasif keşif açık kaynaklardan bilgi toplar, hedefle etkileşmez."],
+[44,"Kerberoasting saldırısında saldırgan neyi hedefler?",["DNS kayıtlarını","Servis hesaplarının biletlerini çevrimdışı kırmayı","Firewall kurallarını","Yazıcıları"],1,"Tespit: kısa sürede çok sayıda 4769 ve zayıf şifreleme (RC4) talebi."],
+[45,"Mor takımın (purple team) amacı?",["Sadece saldırmak","Saldırı simülasyonu ile tespiti birlikte iyileştirmek","Sadece raporlamak","Donanım satmak"],1,"Red ve blue arasında geri bildirim döngüsü kurar."],
+[49,"Kubernetes'te kimin hangi kaynağa ne yapabileceğini belirleyen mekanizma?",["DNS","RBAC","NAT","SMTP"],1,"Role-Based Access Control; en az yetki ilkesiyle yapılandırılır."],
+[50,"SBOM nedir?",["Bir saldırı türü","Yazılımın içerdiği bileşenlerin listesi","Bir şifreleme algoritması","Bir log formatı"],1,"Software Bill of Materials; tedarik zinciri riskini görmeyi sağlar."],
+[51,"STRIDE'daki 'S' neyi temsil eder?",["SQL injection","Spoofing (kimlik taklidi)","Storage","Scanning"],1,"Spoofing, Tampering, Repudiation, Information disclosure, DoS, Elevation of privilege."],
+[52,"USB Rubber Ducky gibi HID saldırılarına karşı etkili bir önlem?",["Ekran parlaklığını düşürmek","Bilinmeyen USB cihazlarını engelleyen cihaz kontrolü politikası","Wi-Fi'ı kapatmak","Daha büyük disk"],1,"Cihaz kendini klavye olarak tanıttığı için USB izin listesi ve kilitli ekran önemlidir."],
+[53,"Modbus protokolünün güvenlik açısından temel zayıflığı?",["Çok yavaş olması","Kimlik doğrulama ve şifreleme içermemesi","Sadece Windows'ta çalışması","Çok pahalı olması"],1,"Ağa erişen herkes komut gönderebilir; bu yüzden segmentasyon kritiktir."],
+[54,"125 kHz eski erişim kartlarının temel riski?",["Çok pahalı olmaları","Şifresiz oldukları için kolayca kopyalanabilmeleri","Su geçirmemeleri","Ağır olmaları"],1,"Çözüm DESFire EV2/EV3 gibi şifreli kartlara geçmektir."],
+[55,"Prompt injection nedir?",["Bir SQL türü","LLM'e verilen girdilerle modelin talimatlarını değiştirmeye çalışmak","Bir donanım hatası","Bir yedekleme yöntemi"],1,"OWASP LLM Top 10'un ilk maddesidir."]
 ];
 const VOCAB=("threat|tehdit;vulnerability|zafiyet;exploit|istismar etmek;mitigation|hafifletme önlemi;breach|ihlal;incident|güvenlik olayı;alert|uyarı;triage|ilk inceleme, önceliklendirme;escalate|üst seviyeye iletmek;malicious|kötü niyetli;benign|zararsız;payload|zararlı yük;privilege|ayrıcalık, yetki;authentication|kimlik doğrulama;authorization|yetkilendirme;encryption|şifreleme;decrypt|şifresini çözmek;credential|kimlik bilgisi;phishing|oltalama;spoofing|kimlik taklidi;eavesdrop|gizlice dinlemek;firewall|güvenlik duvarı;intrusion|izinsiz giriş;detection|tespit;prevention|önleme;compliance|uyumluluk;audit|denetim;assess|değerlendirmek;remediate|gidermek, düzeltmek;patch|yama;deploy|devreye almak;investigate|incelemek, soruşturmak;evidence|kanıt;persistence|kalıcılık;lateral movement|yanal hareket;reconnaissance|keşif;enumerate|listelemek;brute force|kaba kuvvet;outbound|dışa giden;inbound|içe gelen;anomaly|anormallik;baseline|normal durum referansı;threshold|eşik;false positive|yanlış alarm;impact|etki;likelihood|olasılık;stakeholder|paydaş;requirement|gereksinim;deadline|son teslim tarihi;troubleshoot|sorun gidermek;reliable|güvenilir;robust|sağlam;sufficient|yeterli;mandatory|zorunlu;ensure|sağlamak, garanti etmek;obtain|elde etmek;approach|yaklaşım;consistent|tutarlı;accurate|doğru, kesin;thorough|titiz, kapsamlı;concise|kısa ve öz;reluctant|isteksiz;aware|farkında;awareness|farkındalık;handle|ele almak;issue|sorun;resolve|çözmek;feature|özellik;behavior|davranış;suspicious|şüpheli;legitimate|meşru, gerçek;unauthorized|yetkisiz;restrict|kısıtlamak;grant|izin vermek;revoke|iptal etmek;expose|açığa çıkarmak;leak|sızıntı;retain|saklamak;retrieve|geri getirmek;overwhelm|bunaltmak;attempt|girişim;occur|meydana gelmek;indicate|işaret etmek;implement|uygulamak;maintain|sürdürmek, bakımını yapmak;monitor|izlemek;analyze|analiz etmek;summarize|özetlemek;collaborate|iş birliği yapmak;responsibility|sorumluluk;experience|deneyim;eager|hevesli;strength|güçlü yön;weakness|zayıf yön;achieve|başarmak;improve|geliştirmek;opportunity|fırsat;apply for|başvurmak;hire|işe almak;interview|mülakat;entry-level|giriş seviyesi;background|geçmiş, altyapı;skill|beceri;certification|sertifika;workload|iş yükü;shift|vardiya;on-call|nöbetçi;outage|kesinti;rollback|geri alma;deprecated|kullanımdan kaldırılmış;granular|ayrıntılı;mandate|zorunlu kılmak;leverage|yararlanmak;prioritize|önceliklendirmek;straightforward|basit, anlaşılır;feasible|uygulanabilir")
  .split(";").map(s=>{const [w,t]=s.split("|");return {w,t}});
@@ -553,12 +610,16 @@ const STDS=[
 ];
 // Harita kimlikleri: tüm takip edilebilir maddeler tek listede
 const MAP_ITEMS=[
- ...DOMAINS.flatMap((d,di)=>d[2].map((it,ii)=>({id:"d"+di+"-"+ii,sec:"alan",grp:d[0],t:it[0],d:it[1],w:it[2]}))),
+ ...DOMAINS.flatMap((d,di)=>d[2].map((it,ii)=>({id:"d"+di+"-"+ii,sec:"alan",grp:d[0],t:it[0],d:it[1],w:it[2].replace(/h\d+(–\d+)?/g,"").replace(/^[\s,·]+|[\s,·]+$/g,"")}))),
  ...HATS.map((x,i)=>({id:"s"+i,sec:"sapka",grp:"Şapka renkleri",t:x[0]+" ("+x[1]+")",d:x[4],w:x[2]+" · "+x[3]})),
  ...TOOLS.flatMap((c,ci)=>c[1].map((x,i)=>({id:"t"+ci+"-"+i,sec:"arac",grp:c[0],t:x[0],d:x[1],w:""}))),
  ...HW.flatMap((c,ci)=>c[1].map((x,i)=>({id:"h"+ci+"-"+i,sec:"donanim",grp:c[0],t:x[0],d:x[1],w:"Korunma: "+x[2]}))),
  ...STDS.map((x,i)=>({id:"k"+i,sec:"standart",grp:x[0],t:x[1],d:x[2],w:""}))
 ];
+// her maddenin planda işlendiği ders(ler): id → [ders indeksi, …]
+const PLAN_AT={};
+WEEKS.forEach((w,wi)=>w[1].forEach((d,di)=>{const i=d.lastIndexOf("|");if(i>=0)d.slice(i+1).split(" ").filter(Boolean).forEach(id=>(PLAN_AT[id]=PLAN_AT[id]||[]).push(wi*5+di))}));
+const planRef=id=>(PLAN_AT[id]||[]).map(i=>"h"+String(Math.floor(i/5)+1).padStart(2,"0")+" · "+["Pzt","Sal","Çar","Per","Cum"][i%5]).join(", ");
 const MAP_SECS=[["alan","Yetkinlik"],["sapka","Şapkalar"],["arac","Araçlar"],["donanim","Donanım"],["standart","Standartlar"],["kart","Kartla çalış"]];
 
 const ALLOC={2:{typing:15,cyber:60,english:30,github:15},3:{typing:20,cyber:95,english:40,github:25},4:{typing:25,cyber:130,english:55,github:30}};
@@ -632,8 +693,14 @@ function nextLesson(){const s=doneLessons();let i=0;while(s.has(i))i++;return i}
 function todaysLesson(){const d=dayDoc(today());return d.lesson!=null?d.lesson:nextLesson()}
 function lessonInfo(i){
   const wi=Math.min(Math.floor(i/5),WEEKS.length-1),w=WEEKS[wi];
-  const topic=i>=WEEKS.length*5?"Sürdürme modu: CTF, writeup, ileri konu":w[1][i%5];
-  return {idx:i,week:wi+1,day:i%5+1,title:w[0],topic,gh:w[2],phase:phaseOf(wi+1)};
+  const [topic,ids]=i>=WEEKS.length*5?["Sürdürme modu: CTF, writeup ve haritada seviyesi en düşük maddeler",""]:splitDay(w[1][i%5]);
+  return {idx:i,week:wi+1,day:i%5+1,title:w[0],topic,items:ids,gh:w[2],phase:phaseOf(wi+1)};
+}
+function splitDay(s){const i=s.lastIndexOf("|");return i<0?[s,[]]:[s.slice(0,i),s.slice(i+1).split(" ").filter(Boolean)]}
+function dayItemsHtml(L){
+  const its=(L.items||[]).map(id=>MAP_ITEMS.find(x=>x.id===id)).filter(Boolean);
+  if(!its.length)return "";
+  return `<details class="dayitems"><summary><span class="tag">bugün öğreneceğin harita maddeleri · ${its.length}</span></summary>${its.map(x=>`<div class="mitem"><div><b>${esc(x.t)}</b><p style="font-size:14px">${esc(x.d)}</p>${x.w?`<p class="muted" style="font-size:12px">${esc(x.w)}</p>`:""}</div>${lvlSelect(x.id)}</div>`).join("")}<p class="muted" style="font-size:13px">Dersi bitirince her maddeye dürüstçe seviye ver; Harita sekmesindeki ilerlemen buradan da güncellenir.</p></details>`;
 }
 const phaseOf=w=>PHASES.find(p=>w>=p.from&&w<=p.to)||PHASES[PHASES.length-1];
 function weekdaysBetween(a,b){let n=0;for(let d=new Date(a);d<b;d=addDays(d,1))if(dow(d)<5)n++;return n}
@@ -704,7 +771,7 @@ function vSetup(){
   <section class="card">
     <span class="tag">ilk kurulum</span>
     <h2>Hedefin: 80 WPM / %95, junior SOC analisti, iş İngilizcesi ve dolu bir GitHub</h2>
-    <p>Önerim <b>günde 3 saat</b>: hafta içi 5 gün tam program, Cumartesi hafif tekrar, Pazar dinlenme. Bu tempo haftada yaklaşık 17 saat eder ve 40 haftalık müfredatı yaklaşık 10 ayda bitirir. Ayrıntılı gerekçe Plan sekmesinde.</p>
+    <p>Önerim <b>günde 3 saat</b>: hafta içi 5 gün tam program, Cumartesi hafif tekrar, Pazar dinlenme. Bu tempo haftada yaklaşık 17 saat eder ve 60 haftalık müfredatı yaklaşık 14 ayda bitirir; SOC için gereken temel 32. haftada tamamlanır. Ayrıntılı gerekçe Plan sekmesinde.</p>
     <div class="grid2">
       <label>Başlangıç tarihi<br><input type="date" id="s-start" value="${today()}"></label>
       <label>Günlük süre<br><select id="s-hours">
@@ -734,7 +801,7 @@ function vToday(){
   const commitPath=`week-${pad(L.week)}/day-${L.day}.md`;
   const desc={
     typing:{t:"Klavye",d:`<ul class="clean"><li>5 dk ısınma: yavaş, sıfır hata hedefi</li><li>3 × 60 sn test (Klavye sekmesi)</li><li>Kalan süre: zayıf harf drili</li></ul><div class="row"><a class="btn" href="#yazma">Klavye sekmesini aç</a>${best!=null?`<span class="pill acc">bugünkü en iyi: ${best} WPM</span>`:""}</div>`},
-    cyber:{t:"Siber güvenlik",d:`<p><span class="tag">hafta ${pad(L.week)} · ${esc(L.title)} · ders ${L.idx+1}/200</span></p><p style="font-size:17px;font-weight:600">${esc(L.topic)}</p><ul class="clean"><li>~40 dk: konuyu çalış ve kendi cümlelerinle not al</li><li>~40 dk: uygulama (komut, lab, TryHackMe odası)</li><li>~15 dk: "Öğrendim mi?" testi</li></ul><p class="muted" style="font-size:13px">Kaynak: ${esc(L.phase.res)}</p><div class="row"><button data-act="cyberquiz" class="primary">Öğrendim mi? Testi aç</button></div>`},
+    cyber:{t:"Siber güvenlik",d:`<p><span class="tag">hafta ${pad(L.week)} · ${esc(L.title)} · ders ${L.idx+1}/${WEEKS.length*5}</span></p><p style="font-size:17px;font-weight:600">${esc(L.topic)}</p>${dayItemsHtml(L)}<ul class="clean"><li>~40 dk: konuyu çalış ve kendi cümlelerinle not al</li><li>~40 dk: uygulama (komut, lab, TryHackMe odası)</li><li>~15 dk: "Öğrendim mi?" testi</li></ul><p class="muted" style="font-size:13px">Kaynak: ${esc(L.phase.res)}</p><div class="row"><button data-act="cyberquiz" class="primary">Öğrendim mi? Testi aç</button></div>`},
     english:{t:"İngilizce",d:`<p><b>${ENG_DAY[Math.min(wd,5)][0]}:</b> ${ENG_DAY[Math.min(wd,5)][1]}</p><p>Önce kelime kartları: <b>${dueV}</b> tekrar + <b>${newV}</b> yeni kelime.</p><div class="row"><button data-act="vocab">Kelime testini aç</button></div>`},
     github:{t:"GitHub",d:`<p>En kolayı: aşağıdaki <b>günün notu</b> kutusuna yaz, "İngilizceye çevir" de, sonra "GitHub'da commit et"e bas. Bilgisayarında git kullanıyorsan önerilen komut:</p><div class="codeline" id="cm">git add ${commitPath}\ngit commit -m "notes: week ${L.week} day ${L.day} - ${esc(L.topic.replace(/"/g,"'"))}"</div><div class="row"><button data-act="copy">Komutu kopyala</button><span class="muted" style="font-size:13px">Haftanın çıktısı (Cuma): ${esc(L.gh)}</span></div>`},
     review:{t:"Haftalık tekrar",d:`<p>Bu haftanın konularını notlarından tekrar et, eksik kalan dersi tamamla, sonra haftalık testi çöz.</p><div class="row"><button data-act="weekly">Haftalık testi aç</button></div>`},
@@ -756,7 +823,7 @@ function vToday(){
     <div id="trout" style="display:flex;flex-direction:column;gap:10px"></div>
   </section>`);
   const dc=dailyConcept();
-  f.append(h(`<section class="card"><span class="tag">günün kavramı · bilgi haritası</span><p style="font-size:17px;font-weight:600">${esc(dc.t)}</p><p>${esc(dc.d)}</p><p class="muted" style="font-size:13px">${esc(dc.grp)}${dc.w?" · Nerede: "+esc(dc.w):""}</p><div class="row">${lvlSelect(dc.id)}<a class="btn" href="#harita">Haritayı aç</a></div></section>`));
+  f.append(h(`<section class="card"><span class="tag">${dc.review?"tekrar kartı · daha önce işlediğin bir madde":"ön bakış · ileride işleyeceğin bir madde"}</span><p style="font-size:17px;font-weight:600">${esc(dc.x.t)}</p><p>${esc(dc.x.d)}</p><p class="muted" style="font-size:13px">${esc(dc.x.grp)}${planRef(dc.x.id)?" · Plan: "+planRef(dc.x.id):""}</p><div class="row">${lvlSelect(dc.x.id)}<a class="btn" href="#harita">Haritayı aç</a></div></section>`));
   const out=f.querySelector("#trout");
   if(doc.en)renderEn(out,doc.en,doc.enTips||[],L);
   f.querySelector("#tr").onclick=()=>translateNote(L);
@@ -1057,7 +1124,7 @@ function vProgress(){
   <section class="stats">
     <div class="stat"><small>seri</small><b>${streak()}</b><small>gün (Pazar sayılmaz)</small></div>
     <div class="stat"><small>toplam çalışma</small><b>${Math.round(mins/6)/10}</b><small>saat</small></div>
-    <div class="stat"><small>siber dersler</small><b>${pc?pc.done:0}<span class="muted" style="font-size:14px">/200</span></b><small>tahmini bitiş: ${pc?fmtDate(pc.finish):"–"}</small></div>
+    <div class="stat"><small>siber dersler</small><b>${pc?pc.done:0}<span class="muted" style="font-size:14px">/${WEEKS.length*5}</span></b><small>tahmini bitiş: ${pc?fmtDate(pc.finish):"–"}</small></div>
     <div class="stat"><small>son 10 siber test</small><b>${cyPct!=null?"%"+cyPct:"–"}</b><small>ortalama başarı</small></div>
     <div class="stat"><small>kalıcı kelime</small><b>${learned}<span class="muted" style="font-size:14px">/${VOCAB.length}</span></b><small>kutu 4 ve üstü</small></div>
     <div class="stat"><small>GitHub günleri</small><b>${ghDays}</b><small>commit işaretlenen gün</small></div>
@@ -1106,11 +1173,11 @@ function vPlan(){
   <section class="card">
     <span class="tag">neden bu süre?</span>
     <h2>Günde 3 saat: hem gerçekçi hem anlamlı</h2>
-    <p>Sıfırdan junior SOC analisti seviyesine çıkmak için yaklaşık <b>700–900 saat</b> odaklı çalışma gerekir (Linux, ağ, güvenlik temelleri, SIEM pratiği ve birkaç portfolyo projesi). Bu bir tahmin; işe alım, sertifika ve projelerin kalitesine göre değişir.</p>
+    <p>Bu plan bilgi haritasındaki <b>310 maddenin hepsini</b> günlük derslere dağıtıyor: 24 yetkinlik alanı, şapkalar, araçlar, donanımlar ve standartlar. Toplam yaklaşık <b>1000 saat</b> eder. Sıra bilinçli: önce temeller, sonra junior SOC için gereken her şey (32. haftada biter, yaklaşık 700 saat), ardından DFIR, tersine mühendislik, saldırgan bakış, bulut ve özel alanlar. Süreler tahmindir.</p>
     <ul class="clean">
-      <li><b>3 saat/gün</b>: 5 tam gün + hafif Cumartesi ≈ haftada 17 saat → 40 haftada ≈ 680 saat, staj veya tekrarla 10–11 ayda hedef.</li>
-      <li><b>4+ saat</b>: Kısa vadede hızlı, ama çoğu insan birkaç hafta içinde tükeniyor. Bırakılan bir plan, yavaş bir plandan daha pahalıdır.</li>
-      <li><b>2 saat</b>: Sürdürülebilir ama süre ~14 aya çıkar. İş veya okul yoğunsa doğru tercih bu.</li>
+      <li><b>3 saat/gün</b>: 5 tam gün + hafif Cumartesi ≈ haftada 17 saat → 60 hafta ≈ 14 ay. SOC temeli ~7,5 ayda hazır olur; iş ararken plan devam eder.</li>
+      <li><b>4+ saat</b>: ~11 aya iner, ama çoğu insan birkaç hafta içinde tükeniyor. Bırakılan bir plan, yavaş bir plandan daha pahalıdır.</li>
+      <li><b>2 saat</b>: Sürdürülebilir ama süre ~20 aya çıkar. İş veya okul yoğunsa doğru tercih bu.</li>
       <li><b>Pazar tam dinlenme</b>: Öğrendiklerin uykuda ve molada pekişir; aralıklı tekrar bu yüzden çalışır.</li>
     </ul>
     <p><b>Klavye:</b> Günde 15–25 dk bilinçli pratikle çoğu kişi ayda birkaç WPM ilerler; 40 civarından 80 / %95'e genelde 4–8 ayda ulaşılır. Doğruluk %95'in altındaysa hız çalışma.</p>
@@ -1124,12 +1191,12 @@ function vPlan(){
       <tr><td>GitHub</td><td class="mono">${a.github} dk</td><td class="mono">${a.github} dk</td><td>Her gün bir commit: notun, script'in ya da writeup'ın İngilizce hâli.</td></tr>
     </tbody></table></div>
   </section>
-  <section class="card"><span class="tag">40 haftalık müfredat · şu an hafta ${pad(cur)}</span><div id="weeks"></div></section>`);
+  <section class="card"><span class="tag">${WEEKS.length} haftalık müfredat · şu an hafta ${pad(cur)}</span><div id="weeks"></div></section>`);
   const wrap=f.querySelector("#weeks");
   PHASES.forEach(ph=>{
     wrap.append(h(`<h3 style="margin-top:12px">${esc(ph.n)} <span class="muted mono" style="font-size:12px">h${ph.from}–${ph.to}</span></h3><p class="muted" style="font-size:13px">${esc(ph.res)}</p>`));
     for(let w=ph.from;w<=ph.to;w++){const W=WEEKS[w-1];
-      wrap.append(h(`<details class="week ${w===cur?"now":""}" ${w===cur?"open":""}><summary><span class="wk">h${pad(w)}</span><b>${esc(W[0])}</b>${w<cur?`<span class="pill ok">bitti</span>`:w===cur?`<span class="pill acc">şimdi</span>`:""}</summary><ol style="margin:8px 0 0;padding-left:60px">${W[1].map(x=>`<li>${esc(x)}</li>`).join("")}</ol><p style="padding-left:50px;font-size:13px" class="muted">GitHub çıktısı: ${esc(W[2])}</p></details>`));
+      wrap.append(h(`<details class="week ${w===cur?"now":""}" ${w===cur?"open":""}><summary><span class="wk">h${pad(w)}</span><b>${esc(W[0])}</b>${w<cur?`<span class="pill ok">bitti</span>`:w===cur?`<span class="pill acc">şimdi</span>`:""}</summary><ol style="margin:8px 0 0;padding-left:60px">${W[1].map(x=>`<li>${esc(splitDay(x)[0])}</li>`).join("")}</ol><p style="padding-left:50px;font-size:13px" class="muted">GitHub çıktısı: ${esc(W[2])}</p></details>`));
     }
   });
   return f;
@@ -1141,9 +1208,17 @@ const lvl=id=>mapDoc().l[id]||0;
 function setLvl(id,v){const m=mapDoc();m.l={...m.l,[id]:Math.max(0,Math.min(5,+v||0))};putDoc("map",m)}
 function mapStats(items){const n=items.length,sum=items.reduce((s,x)=>s+lvl(x.id),0),known=items.filter(x=>lvl(x.id)>=1).length,used=items.filter(x=>lvl(x.id)>=2).length;return {n,known,used,pct:n?Math.round(sum/(n*5)*100):0}}
 function lvlSelect(id){return `<select class="lvl" data-id="${id}" aria-label="seviye">${LEVELS.map((l,i)=>`<option value="${i}" ${lvl(id)===i?"selected":""}>${i} · ${l}</option>`).join("")}</select>`}
+// Bugün ekranındaki kart: önce geçmiş derslerde işlenip seviyesi düşük kalan bir madde (aralıklı tekrar),
+// yoksa sıradaki derslerden bir ön bakış.
 function dailyConcept(){
-  const pool=MAP_ITEMS.filter(x=>x.sec==="alan"&&lvl(x.id)===0),list=pool.length?pool:MAP_ITEMS.filter(x=>x.sec==="alan");
-  const t=today();let hsh=0;for(const c of t)hsh=(hsh*31+c.charCodeAt(0))>>>0;return list[hsh%list.length];
+  const cur=todaysLesson(),first=id=>Math.min(...(PLAN_AT[id]||[Infinity]));
+  const past=MAP_ITEMS.filter(x=>first(x.id)<cur);
+  const weak=past.filter(x=>lvl(x.id)<=2),minL=weak.length?Math.min(...weak.map(x=>lvl(x.id))):0;
+  const review=weak.filter(x=>lvl(x.id)===minL);
+  const ahead=MAP_ITEMS.filter(x=>first(x.id)>cur).sort((a,b)=>first(a.id)-first(b.id)).slice(0,15);
+  const list=review.length?review:ahead.length?ahead:MAP_ITEMS;
+  const t=today();let hsh=0;for(const c of t)hsh=(hsh*31+c.charCodeAt(0))>>>0;
+  return {x:list[hsh%list.length],review:review.length>0};
 }
 function vMap(){
   UI.mapTab=UI.mapTab||"alan";UI.mapQ=UI.mapQ||"";
@@ -1151,7 +1226,7 @@ function vMap(){
   <section class="card">
     <span class="tag">bilgi haritası · ${MAP_ITEMS.length} madde</span>
     <h2>Bilmen gereken her şey, tek yerde</h2>
-    <p class="muted" style="font-size:14px">24 yetkinlik alanı, şapka renkleri, yazılım araçları, donanımlar ve standartlar. Günlük ders planı (TryHackMe, CTF, lab) aynen duruyor; bu sekme onun üstündeki büyük resim. Her maddede kendi seviyeni seç; ★ işaretliler ileri/derin konular.</p>
+    <p class="muted" style="font-size:14px">24 yetkinlik alanı, şapka renkleri, yazılım araçları, donanımlar ve standartlar. Her madde 60 haftalık planda bir derse bağlı ("Plan: h05 · Çar" = 5. hafta Çarşamba); o gün Bugün ekranında da karşına çıkar. TryHackMe, CTF ve lab görevleri derslerin içinde. Her maddede kendi seviyeni seç; ★ işaretliler ileri/derin konular.</p>
     <div class="stats" id="mapsum"></div>
     <p class="muted" style="font-size:13px">Seviyeler: ${LEVELS.map((l,i)=>`<b>${i}</b> ${l}`).join(" · ")}. "Tanıyorum" = ne olduğunu biliyorum; "uygulayabiliyorum" = lab'da yaptım; "açıklayabiliyorum" = birine anlatabilirim.</p>
   </section>
@@ -1184,7 +1259,7 @@ function paintMapList(el){
     const dom=UI.mapTab==="alan"?DOMAINS.find(d=>d[0]===g):null;
     el.append(h(`<details class="week" ${q||groups.length===1?"open":""}><summary><span class="wk">${UI.mapTab==="alan"?pad(DOMAINS.indexOf(dom)+1):pad(gi+1)}</span><b>${esc(g)}</b><span class="pill gp" data-g="${esc(g)}">%${st.pct}</span></summary>
       ${dom?`<p class="muted" style="font-size:13px;margin:6px 0 0 50px">${esc(dom[1])}</p>`:""}
-      <div class="mitems">${its.map(x=>`<div class="mitem"><div><b>${esc(x.t)}</b><p style="font-size:14px">${esc(x.d)}</p>${x.w?`<p class="muted" style="font-size:12px">${UI.mapTab==="alan"?"Nerede: ":""}${esc(x.w)}</p>`:""}</div>${lvlSelect(x.id)}</div>`).join("")}</div></details>`));
+      <div class="mitems">${its.map(x=>`<div class="mitem"><div><b>${esc(x.t)}</b><p style="font-size:14px">${esc(x.d)}</p>${x.w?`<p class="muted" style="font-size:12px">${esc(x.w)}</p>`:""}${planRef(x.id)?`<p class="muted mono" style="font-size:12px">Plan: ${planRef(x.id)}</p>`:""}</div>${lvlSelect(x.id)}</div>`).join("")}</div></details>`));
   });
 }
 function mapCard(){
@@ -1197,7 +1272,7 @@ function mapCard(){
     <span class="tag">${esc(x.grp)}</span>
     <p style="font-size:20px;font-weight:600">${esc(x.t)}</p>
     <p class="muted" style="font-size:14px">Önce kendine sor: bu nedir, ne işe yarar, savunmada nasıl karşıma çıkar? Sonra aç.</p>
-    ${UI.card.open?`<div class="feedback">${esc(x.d)}${x.w?`<br><span class="muted" style="font-size:13px">${esc(x.w)}</span>`:""}</div>
+    ${UI.card.open?`<div class="feedback">${esc(x.d)}${x.w?`<br><span class="muted" style="font-size:13px">${esc(x.w)}</span>`:""}${planRef(x.id)?`<br><span class="muted mono" style="font-size:12px">Plan: ${planRef(x.id)}</span>`:""}</div>
       <p class="tag">ne kadar biliyorsun?</p><div class="row">${LEVELS.map((l,i)=>`<button data-cardlvl="${i}" ${lvl(x.id)===i?'class="primary"':""}>${i} · ${l}</button>`).join("")}</div>`
       :`<div class="row"><button class="primary" id="cardopen">Açıklamayı göster</button><button class="ghost" id="cardskip">Başka kart</button></div>`}
   </div>`);

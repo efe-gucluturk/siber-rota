@@ -3,7 +3,7 @@
 A single-file study planner I built to keep myself consistent on four goals at once:
 
 - **Typing:** 80 WPM at 95% accuracy
-- **Cybersecurity:** from zero to junior SOC analyst (40-week roadmap)
+- **Cybersecurity:** from zero to junior SOC analyst, then the rest of the field (60-week roadmap that covers every item in the knowledge map)
 - **English:** technical vocabulary and daily reading, listening, writing and speaking
 - **GitHub:** one commit of English study notes every study day
 
@@ -13,7 +13,7 @@ The interface is in Turkish. No build step, no backend, no API keys.
 
 ## Why 3 hours a day?
 
-Going from zero to a junior SOC role takes roughly 700–900 hours of focused work (my estimate; it varies by person). Three hours on weekdays plus a light Saturday is about 17 hours a week, which finishes the 40-week roadmap in about 10 months. Four or more hours tends to burn out within weeks; two hours is sustainable but stretches the plan to about 14 months. Sunday is a rest day on purpose.
+The roadmap covers all 310 knowledge-map items, about 1,000 hours of focused work (my estimate; it varies by person). Everything a junior SOC role needs comes first and is done by week 32 (roughly 700 hours). Three hours on weekdays plus a light Saturday is about 17 hours a week, which finishes the 60-week roadmap in about 14 months. Four or more hours (about 11 months) tends to burn out within weeks; two hours is sustainable but stretches the plan to about 20 months. Sunday is a rest day on purpose.
 
 | Block | Mon–Fri | Saturday |
 |---|---|---|
@@ -29,18 +29,23 @@ The daily length can be switched to 2 or 4 hours in the settings.
 - **Today view:** the next cybersecurity lesson, today's English task, and a ready-made commit command. If you miss a day the plan does not break; you continue from the next lesson.
 - **Typing test:** 30 s / 60 s / 2 min tests on English cybersecurity sentences, WPM and accuracy tracking, weak-key detection and a drill made only from your weakest letters.
 - **"Did I learn it?" tests:**
-  - 57 built-in multiple-choice questions mapped to the roadmap weeks, with spaced repetition for mistakes
+  - 89 built-in multiple-choice questions mapped to the roadmap weeks, with spaced repetition for mistakes
   - Spaced repetition (Leitner) flashcards for about 120 technical and workplace English words
   - A weekly test
   - In the Claude version only: AI-generated questions for today's topic, and the Feynman technique, where you explain a topic in your own words and Claude scores it out of 10
 - **Notes to GitHub in English:** write the day's note in Turkish or English. The Claude version translates it into a structured Markdown note (*What I learned / Key terms / Where I got stuck*). One click opens GitHub's "new file" page with the note pre-filled; you review it and press **Commit changes**.
 - **Progress:** streak, total hours, projected finish date, WPM and accuracy charts, and a 16-week activity heatmap.
-- **Knowledge map (Harita):** 310 items to know, compiled from my cybersecurity reference catalogs: 24 competency domains (fundamentals to GRC, with ★ advanced topics such as protection rings, side-channel attacks, CAN bus/ADS-B and data poisoning), hacker "hat" colors, software tools, hardware devices (each with how to defend against it) and standards/frameworks (NIST CSF 2.0, CIS v8.1, OWASP, MITRE ATT&CK/D3FEND, CVSS v4, FIPS 203–205…). Each item has a 0–5 self-rating (don't know → recognize → can apply → can explain → can design → can research), a flashcard mode that shows your weakest items, and a "concept of the day" on the Today view. Domain items point to the roadmap week where they are covered.
-- **Roadmap:** 4 phases, 40 weeks, 200 lessons:
-  1. Foundations: Linux, networking, Python, Windows
-  2. Security fundamentals: crypto, OWASP, Active Directory, malware, frameworks, Security+
-  3. SOC / Blue Team: logs, Splunk, Elastic/Sigma, PCAP, phishing, EDR, threat intel, incident response, forensics, cloud
-  4. Projects and job search: homelab, automation, CTFs, certification, CV and interviews
+- **Knowledge map (Harita):** 310 items to know, compiled from my cybersecurity reference catalogs: 24 competency domains (fundamentals to GRC, with ★ advanced topics such as protection rings, side-channel attacks, CAN bus/ADS-B and data poisoning), hacker "hat" colors, software tools, hardware devices (each with how to defend against it) and standards/frameworks (NIST CSF 2.0, CIS v8.1, OWASP, MITRE ATT&CK/D3FEND, CVSS v4, FIPS 203–205…). Each item has a 0–5 self-rating (don't know → recognize → can apply → can explain → can design → can research), a flashcard mode that shows your weakest items, and a review card on the Today view that brings back weak items from lessons you have already done. Every item is linked to the lesson that teaches it (for example "h05 · Wed").
+- **Roadmap:** 7 phases, 60 weeks, 300 lessons:
+  1. Foundations (weeks 1–10): hardware, number systems, Linux, networking, Python, Windows, databases and web basics, macOS and mobile OS
+  2. Security core (11–20): concepts, ethics and law, cryptography and post-quantum, network security, OWASP and APIs, identity and Active Directory, GRC, Security+
+  3. Blue team and SOC (21–32): logs, Splunk, Elastic/Wazuh/Sentinel, detection engineering (Sigma, YARA), PCAP, phishing, EDR, threat intel, hunting, SOAR, vulnerability management
+  4. DFIR, malware and reverse engineering (33–40): incident response, disk and memory forensics, C, assembly, malware analysis, Ghidra
+  5. Offensive view and red team (41–47): pentest methodology, OSINT and OpSec, exploitation concepts, AD attack surface and detection, purple teaming, CTF, bug bounty
+  6. Cloud, DevSecOps and specialist areas (48–55): cloud, containers, Kubernetes, DevSecOps, threat modeling, supply chain, mobile/IoT/hardware, OT/ICS, wireless/RF/physical, AI security
+  7. Proof and career (56–60): homelab, certification, CV, interviews, applications and a lifelong learning routine
+
+  Each lesson lists the knowledge-map items it covers, so you can rate them right after the lesson.
 
 ## How to use it
 
